@@ -1,7 +1,7 @@
 ---
 - name: Set up multiple SSH authorized keys
   ansible.posix.authorized_key:
-    user: "{{ ansible_env.USER }}"
+    user: "{{ ansible_facts['env']['USER'] }}"
     state: present
     key: "{{ lookup('file', item) }}"
   with_fileglob:
