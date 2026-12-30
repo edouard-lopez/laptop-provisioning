@@ -3,6 +3,10 @@ ansible_user: ed8
 
 login_shell: /usr/bin/fish
 
+# The clones live here. ~/dotfiles links to the dotfiles one.
+projects_dir: projets/ed8
+
+# System packages only: CLI tools belong in home/common.nix.
 # 'all' has the names that Ubuntu and Fedora share, the others are per os_family.
 laptop_packages:
   all:

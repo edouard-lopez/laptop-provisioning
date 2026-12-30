@@ -1,0 +1,33 @@
+---
+# Distribution packages, so dnf and apt keep Nix updated. SELinux stays untouched.
+- name: Install Nix (Fedora)
+  become: true
+  ansible.builtin.dnf:
+    name: [nix, nix-daemon, nix-legacy] # Home Manager calls nix-env
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install Nix (Debian family)
+  become: true
+  ansible.builtin.apt:
+    name: [nix-bin, nix-setup-systemd]
+  when: ansible_facts['os_family'] == 'Debian'
+
+# Debian and Ubuntu restrict the daemon to this group. It applies at the next login.
+- name: Allow the user to reach the Nix daemon (Debian family)
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    groups: nix-users
+    append: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - not ansible_check_mode
+
+- name: Start the Nix daemon
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ 'nix-daemon.service' if ansible_facts['os_family'] == 'RedHat' else 'nix-daemon.socket' }}"
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+  tags: service

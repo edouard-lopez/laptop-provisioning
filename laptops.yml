@@ -28,6 +28,10 @@
   roles:
     - role: laptop_docker
       tags: docker
+    - role: laptop_nix
+      tags: nix
+    - role: laptop_dotfiles
+      tags: dotfiles
 
 - name: Upgrade system packages
   hosts: all
