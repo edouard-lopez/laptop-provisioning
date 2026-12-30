@@ -1,16 +1,12 @@
 ---
-- name: Install the gpg key for nodejs LTS
-  apt_key:
-    url: 'https://deb.nodesource.com/gpgkey/nodesource.gpg.key'
-    state: present
-  tags:
-    - nodejs
-
-- name: Add Nodejs PPA source to repositories list
-  apt_repository:
-    repo: 'deb [arch=amd64] https://deb.nodesource.com/node_{{ nodejs_version }}.x {{ distro_codename }} main'
-    state: present
-    update_cache: true
+- name: 'Add Nodejs source to repositories list'
+  import_role:
+    name: apt_source
+  vars:
+    apt_source_name: nodesource
+    apt_source_uri: 'https://deb.nodesource.com/node_{{ nodejs_version }}.x'
+    apt_source_suite: nodistro
+    apt_source_key: https://deb.nodesource.com/gpgkey/nodesource.gpg.key
   tags:
     - nodejs
 

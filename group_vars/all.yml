@@ -1,6 +1,8 @@
 distro_name: "Ubuntu"
 distro_version: "23.04"
 distro_codename: "lunar"
+# PPAs are published per Ubuntu release, and Linux Mint has its own codenames.
+ubuntu_codename: "{{ ansible_facts['distribution_release'] if ansible_facts['distribution'] == 'Ubuntu' else distro_codename }}"
 
 home: "{{ lookup('env', 'HOME') }}"
 user: "{{ lookup('env', 'USER') }}"

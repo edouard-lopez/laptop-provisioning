@@ -1,0 +1,34 @@
+---
+# Files written by the former `apt_repository` tasks must be found and removed:
+# apt stops when two files declare the same repository with different keys.
+- name: Test the names of the replaced repository files
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../roles/apt_source/defaults/main.yml
+
+  tasks:
+    - name: A repository URL gives the name chosen by apt_repository
+      ansible.builtin.assert:
+        that: apt_source_replaced_files == ['cli_github_com_packages.list']
+      vars:
+        apt_source_uri: https://cli.github.com/packages
+        apt_source_suite: stable
+
+    - name: A trailing slash is ignored
+      ansible.builtin.assert:
+        that: apt_source_replaced_files == ['brave_browser_apt_release_s3_brave_com.list']
+      vars:
+        apt_source_uri: https://brave-browser-apt-release.s3.brave.com/
+        apt_source_suite: stable
+
+    - name: A PPA covers both its URL and its short name
+      ansible.builtin.assert:
+        that: >-
+          apt_source_replaced_files == [
+            'ppa_launchpadcontent_net_fish_shell_release_3_ubuntu.list',
+            'ppa_fish_shell_release_3_noble.list'
+          ]
+      vars:
+        apt_source_ppa: fish-shell/release-3
+        apt_source_suite: noble

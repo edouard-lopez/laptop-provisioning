@@ -1,0 +1,17 @@
+---
+# Required: `apt_source_name` and `apt_source_key` (URL of the signing key),
+# plus either `apt_source_ppa` (owner/name) or `apt_source_uri`.
+apt_source_ppa: ''
+apt_source_uri: 'https://ppa.launchpadcontent.net/{{ apt_source_ppa }}/ubuntu'
+apt_source_suite: '{{ ubuntu_codename }}'
+apt_source_component: main
+
+# Names that the former `apt_repository` tasks gave to the same repository.
+apt_source_replaced_files: >-
+  {{
+    ([apt_source_uri] + (['ppa_' ~ apt_source_ppa ~ '_' ~ apt_source_suite] if apt_source_ppa else []))
+    | map('regex_replace', '^https?://', '')
+    | map('regex_replace', '[^a-zA-Z0-9]+', '_')
+    | map('regex_replace', '_$', '')
+    | map('regex_replace', '$', '.list')
+  }}

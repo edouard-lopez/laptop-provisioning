@@ -28,19 +28,14 @@
 
     - name: Install Howdy
       block:
-        - name: 'Howdy: Add PPA source to repositories list (Ubuntu)'
-          apt_repository:
-            repo: 'ppa:boltgolt/howdy'
-            state: present
-            update_cache: true
-          when: ansible_facts['distribution']=="Ubuntu"
-
-        - name: 'Howdy: Add PPA source to repositories list (Mint)'
-          apt_repository:
-            repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/boltgolt-howdy-jammy.gpg] https://ppa.launchpadcontent.net/boltgolt/howdy/ubuntu {{ distro_codename }} main
-            state: present
-            update_cache: true
-          when: ansible_facts['distribution']=="Linux Mint"
+        - name: 'Howdy: Add PPA source to repositories list'
+          import_role:
+            name: apt_source
+          vars:
+            apt_source_name: howdy
+            apt_source_ppa: boltgolt/howdy
+            apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2802FD7D4CBF1B050BDE8F3D8CEBC97F3E9E1D58
+          when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
 
         - name: Install development modules
           apt:

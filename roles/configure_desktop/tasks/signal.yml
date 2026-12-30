@@ -4,20 +4,15 @@
     - signal
 
   block:
-    - name: 'Signal:install the gpg key'
-      apt_key:
-        url: https://updates.signal.org/desktop/apt/keys.asc
-        keyring: /usr/share/keyrings/signal-desktop-keyring.gpg 
-        state: present
-      tags:
-        - nodejs
-
-    - name: 'Signal: Add PPA source to repositories list (Ubuntu & Mint)'
-      apt_repository:
-        repo: deb [arch=amd64 signed-by=/usr/share/keyrings/signal-desktop-keyring.gpg] https://updates.signal.org/desktop/apt xenial main
-        state: present
-        update_cache: true
-      when: ansible_facts['distribution']=="Linux Mint" or  ansible_facts['distribution']=="Ubuntu"
+    - name: 'Signal: Add source to repositories list'
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: signal-desktop
+        apt_source_uri: https://updates.signal.org/desktop/apt
+        apt_source_suite: xenial
+        apt_source_key: https://updates.signal.org/desktop/apt/keys.asc
+      when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
       tags:
         - launcher
 

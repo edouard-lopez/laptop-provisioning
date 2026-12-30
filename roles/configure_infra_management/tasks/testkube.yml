@@ -5,17 +5,14 @@
     - testkube
 
   block:
-    - name: "TestKube: add official GPG key"
-      apt_key:
-        url: https://repo.testkube.io/key.pub
-        keyring: /usr/share/keyrings/testkube-keyring.gpg
-        state: present
-
-    - name: "TestKube: Add source to repositories list"
-      apt_repository:
-        repo: deb [signed-by=/usr/share/keyrings/testkube-keyring.gpg arch=amd64] https://repo.testkube.io/linux linux main
-        state: present
-        update_cache: true
+    - name: 'TestKube: Add source to repositories list'
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: testkube
+        apt_source_uri: https://repo.testkube.io/linux
+        apt_source_suite: linux
+        apt_source_key: https://repo.testkube.io/key.pub
 
     - name: Install TestKube
       apt:

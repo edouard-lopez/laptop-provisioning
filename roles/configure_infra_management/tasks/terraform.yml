@@ -7,18 +7,14 @@
   tags:
     - terraform
 
-- name: Install the gpg key for nodejs LTS
-  apt_key:
-    url: 'https://apt.releases.hashicorp.com/gpg'
-    state: present
-  tags:
-    - terraform
-
-- name: Add Terraform PPA source to repositories list
-  apt_repository:
-    repo: 'deb [arch=amd64 signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com {{ distro_codename }} main'
-    state: present
-    update_cache: true
+- name: 'Add Terraform source to repositories list'
+  import_role:
+    name: apt_source
+  vars:
+    apt_source_name: hashicorp
+    apt_source_uri: https://apt.releases.hashicorp.com
+    apt_source_suite: '{{ distro_codename }}'
+    apt_source_key: https://apt.releases.hashicorp.com/gpg
   tags:
     - terraform
 

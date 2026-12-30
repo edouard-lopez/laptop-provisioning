@@ -1,0 +1,22 @@
+---
+- name: 'Remove the former source of {{ apt_source_name }}'
+  ansible.builtin.file:
+    path: '/etc/apt/sources.list.d/{{ item }}'
+    state: absent
+  loop: '{{ apt_source_replaced_files }}'
+
+- name: 'Add the source of {{ apt_source_name }}'
+  ansible.builtin.deb822_repository:
+    name: '{{ apt_source_name }}'
+    uris: '{{ apt_source_uri }}'
+    suites: '{{ apt_source_suite }}'
+    components: '{{ apt_source_component }}'
+    architectures: amd64
+    signed_by: '{{ apt_source_key }}'
+    install_python_debian: true
+  register: apt_source_result
+
+- name: 'Refresh the package list for {{ apt_source_name }}'
+  ansible.builtin.apt:
+    update_cache: true
+  when: apt_source_result is changed

@@ -4,21 +4,14 @@
     - launcher
 
   block:
-    - name: 'Ulauncher: Add PPA source to repositories list (Ubuntu)'
-      apt_repository:
-        repo: 'ppa:agornostal/ulauncher'
-        state: present
-        update_cache: true
-      when: ansible_facts['distribution']=="Ubuntu"
-      tags:
-        - launcher
-
-    - name: 'Ulauncher: Add PPA source to repositories list (Mint)'
-      apt_repository:
-        repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/agornostal-ulauncher-jammy.gpg] https://ppa.launchpadcontent.net/agornostal/ulauncher/ubuntu {{ distro_codename }} main
-        state: present
-        update_cache: true
-      when: ansible_facts['distribution']=="Linux Mint"
+    - name: 'Ulauncher: Add PPA source to repositories list'
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: ulauncher
+        apt_source_ppa: agornostal/ulauncher
+        apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x59EBDE772980C381CA13FA59FAF1020699503176
+      when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
       tags:
         - launcher
 
