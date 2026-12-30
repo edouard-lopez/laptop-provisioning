@@ -1,5 +1,5 @@
 {
-  # TODO: set the key ID shown on x1 by: git config --global user.signingkey
-  # Until then, the existing ~/.gitconfig.local on x1 stays untouched.
-  laptop.gitSigningKey = null;
+  # Signing subkey created for x1. "!" selects this exact subkey.
+  # Its secret key must be on x1: gpg --list-secret-keys 'B46BBD3F3A3479F6!'
+  laptop.gitSigningKey = "B46BBD3F3A3479F6!";
 }

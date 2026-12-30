@@ -22,6 +22,7 @@ check "existing clones are never updated" (query roles/laptop_dotfiles/tasks/mai
 # Home Manager
 for host in (query $hosts "'\n'.join(d['personal']['hosts'])")
     check "$host has a Nix file" (exists home/hosts/$host.nix) yes
+    check "$host selects one signing subkey" (string match --regex --groups-only 'gitSigningKey = "[0-9A-F]{16}(!)";' <home/hosts/$host.nix) !
 end
 
 # make targets

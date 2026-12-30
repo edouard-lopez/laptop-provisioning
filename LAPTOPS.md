@@ -13,7 +13,8 @@ Run `make help` for all targets. `HOST` defaults to the laptop you are on.
 `inventories/laptops/host_vars/malin.yml`: set `ansible_user` to the account that can use `sudo`, and
 check `ansible_host`. For `mu`, confirm that the `mu` account can use `sudo`.
 
-`home/hosts/x1.nix`: set the GPG key ID of `x1`. Until then, its `~/.gitconfig.local` is left alone.
+Before the first `make home` on `x1`, check that `git config --global user.signingkey` shows the key in
+`home/hosts/x1.nix`: it replaces `~/.gitconfig.local`.
 
 ## Set up a personal laptop
 
