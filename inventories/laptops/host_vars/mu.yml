@@ -1,0 +1,5 @@
+---
+# TODO: set the account that can use sudo on this laptop.
+ansible_user: CHANGE_ME
+# Local network name (mDNS). Replace it with an IP address if it does not resolve.
+ansible_host: mu.local

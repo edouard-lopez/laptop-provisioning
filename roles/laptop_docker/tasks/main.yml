@@ -1,0 +1,22 @@
+---
+# Distribution packages: Docker's own repositories can lag behind new releases.
+- name: Install Docker (Debian family)
+  become: true
+  ansible.builtin.apt:
+    name: [docker.io, docker-buildx, docker-compose-v2]
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install Docker (Fedora)
+  become: true
+  ansible.builtin.dnf:
+    name: [moby-engine, docker-buildx, docker-compose]
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Start Docker
+  become: true
+  ansible.builtin.systemd_service:
+    name: docker.service
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+  tags: service
