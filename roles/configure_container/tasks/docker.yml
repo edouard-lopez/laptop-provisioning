@@ -19,7 +19,6 @@
       vars:
         apt_source_name: docker
         apt_source_uri: https://download.docker.com/linux/ubuntu
-        apt_source_suite: '{{ distro_codename }}'
         apt_source_component: stable
         apt_source_key: https://download.docker.com/linux/ubuntu/gpg
       tags:
