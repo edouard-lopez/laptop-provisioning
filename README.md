@@ -2,6 +2,8 @@
 
 ## Usage
 
+**Four laptops (x1, t490, malin, mu):** see [LAPTOPS.md](LAPTOPS.md) or run `make help`. The steps below are for the older `localhost.yml` play.
+
 1. Copy your SSH public key to `roles/deploy_ssh_keys/public_keys/` (_e.g._ `foo.pub`)
 1. Deploy the SSH keys:
 
