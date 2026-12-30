@@ -2,7 +2,7 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | Ubuntu 26.10 or Fedora 44 | Ansible: system packages, fish as login shell, Docker, Nix. Home Manager: dotfiles, tmux, CLI tools |
+| `x1`, `t490` | x1 (Fedora 44), t490 (Ubuntu 26.10) | Ansible: system packages, fish as login shell, Docker, Nix. Home Manager: dotfiles, tmux, CLI tools |
 | `malin`, `mu` | Linux Mint | Ansible: Firefox with uBlock Origin, SSH server |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
@@ -74,7 +74,7 @@ links. If it happens, run `make home` again.
 Still installed by hand, although `config.fish` uses them: `thefuck` (no longer in Nixpkgs), `asdf`, `atuin` and
 `icons-in-terminal`.
 
-### SELinux on Fedora
+### SELinux on Fedora (`x1`)
 
 Keep SELinux enforcing. Because of [Red Hat bug 2416675](https://bugzilla.redhat.com/show_bug.cgi?id=2416675),
 systemd may not read units stored in `/nix/store`, so Home Manager's systemd support is off. If `nix-daemon` does
