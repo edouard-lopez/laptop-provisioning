@@ -2,8 +2,8 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | Ubuntu 26.10 or Fedora 44 | System packages, fish as login shell, Docker |
-| `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH server |
+| `x1`, `t490` | Ubuntu 26.10 or Fedora 44 | Ansible: system packages, fish as login shell, Docker, Nix. Home Manager: dotfiles, tmux, CLI tools |
+| `malin`, `mu` | Linux Mint | Ansible: Firefox with uBlock Origin, SSH server |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
 Run `make help` for all targets. `HOST` defaults to the laptop you are on.
@@ -13,15 +13,22 @@ Run `make help` for all targets. `HOST` defaults to the laptop you are on.
 `inventories/laptops/host_vars/malin.yml`: set `ansible_user` to the account that can use `sudo`, and
 check `ansible_host`. For `mu`, confirm that the `mu` account can use `sudo`.
 
+`home/hosts/x1.nix`: set the GPG key ID of `x1`. Until then, its `~/.gitconfig.local` is left alone.
+
 ## Set up a personal laptop
 
 ```sh
 make install          # uv and Ansible (sudo)
 make check            # dry run (sudo)
 make apply            # apply (sudo)
+# log out and in: the login shell and the Nix group change
+make home-check       # build the user environment, change nothing
+make home             # activate it
+make fish-plugins     # Fisher and the plugins in fish_plugins
 ```
 
-Log out and in for the new login shell. Enroll fingerprints by hand, with `fprintd-enroll`.
+`make home` renames the files it replaces to `<name>.before-nix`. The first run creates `flake.lock`, which
+pins the versions: commit it, so both laptops get the same ones. Enroll fingerprints by hand, with `fprintd-enroll`.
 
 ## Set up a family laptop
 
@@ -39,7 +46,39 @@ Every other Firefox setting stays free. There are no parental controls.
 
 ## Maintenance
 
-`make upgrade HOST=malin` upgrades the system packages of one laptop.
+| Goal | Command |
+|---|---|
+| Upgrade the system packages of one laptop | `make upgrade HOST=malin` |
+| Upgrade the CLI tools | `make update home`, then commit `flake.lock` |
+| Undo the last `make home` | `make rollback` |
+| Free disk space | `make clean` |
+
+Only the Nix part can be rolled back.
+
+## Dotfiles, tmux and scripts (Nix)
+
+`home/common.nix` lists what `x1` and `t490` share, and `home/hosts/` what differs.
+
+- **Dotfiles and tmux** are links to `~/dotfiles`, which links to `tmux-config`. Edits apply at once, without
+  `make home`.
+- **Fish functions** load from `~/dotfiles/includes/fish/functions`. `alacritty-dropdown.bash` and tmux's
+  `toggle_mouse.sh` are also used from the checkouts.
+- **Timers:** `home/link-timers.sh` links the tinty and smart-lock units, and enables tinty only, like
+  `install.sh`. `make rollback` leaves them in place.
+- **To add a tool**, find it on [search.nixos.org](https://search.nixos.org/packages), add it to `packages`,
+  then run `make home`. To only try it: `nix shell nixpkgs#cowsay`.
+
+On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
+links. If it happens, run `make home` again.
+
+Still installed by hand, although `config.fish` uses them: `thefuck` (no longer in Nixpkgs), `asdf`, `atuin` and
+`icons-in-terminal`.
+
+### SELinux on Fedora
+
+Keep SELinux enforcing. Because of [Red Hat bug 2416675](https://bugzilla.redhat.com/show_bug.cgi?id=2416675),
+systemd may not read units stored in `/nix/store`, so Home Manager's systemd support is off. If `nix-daemon` does
+not start, look for the reason with `sudo ausearch -m avc -ts recent` before changing any setting.
 
 ## Packages per distribution
 
@@ -54,7 +93,8 @@ Every other Firefox setting stays free. There are no parental controls.
 | `make test-ansible` | Lint, playbook syntax, apt repositories | `make install` |
 
 Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both, then applies the configuration
-twice in Fedora, Ubuntu and Mint containers: the second time must change nothing.
+twice in Fedora, Ubuntu and Mint containers: the second time must change nothing. It also builds the Nix part of
+`x1` and `t490`, and activates it for a test user.
 
 To add a test, create `tests/<subject>.fish` that starts by sourcing `tests/lib/helpers.fish` and ends with
 `finish`, or an Ansible playbook `tests/<subject>.yml`. Both are found automatically.
@@ -62,5 +102,6 @@ To add a test, create `tests/<subject>.fish` that starts by sourcing `tests/lib/
 ## The older play
 
 `localhost.yml` still targets the local machine and only supports Ubuntu and Mint.
+Do not run its `dotfiles`, `shells`, `terminal`, `tmux` or `git` tags on `x1` and `t490`: they copy the same files.
 Its apt repositories follow the installed release. For a new Mint major version, add its Ubuntu codename
 to `mint_ubuntu_codenames` in `group_vars/all.yml`.
