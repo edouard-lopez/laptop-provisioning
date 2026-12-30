@@ -16,17 +16,15 @@ laptop_packages:
     - git-gui
     - gitk
     - make
-    - meld
     - net-tools
+    - openssh-server
     - tmux
     - xclip
   Debian:
     - gnupg
     - libpam-fprintd
-    - openssh-server
     - vim
   RedHat:
     - fprintd-pam
     - gnupg2
-    - openssh-server
     - vim-enhanced
