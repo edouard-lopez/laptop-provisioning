@@ -25,7 +25,7 @@
 1. Create a vault to hold your `sudo` password
 
       ```sh
-      ansible-vault encrypt_string \
+      uv run ansible-vault encrypt_string \
             --vault-password-file=.secret.txt \
             --stdin-name 'ansible_sudo_pass' \
             --output .secret.yml
@@ -34,7 +34,6 @@
 1. Run the playbook
 
       ```sh
-      poetry shell
       # specific tag(s)
       make configure TAGS="foo,bar"
 
@@ -49,6 +48,32 @@ You can install everything you need with:
 ```sh
 make  # install requirements, dependencies and dev-dependencies
 ```
+
+This installs [uv](https://docs.astral.sh/uv/), which provides Ansible 15 and a matching Python (3.13 or later) in `.venv`. The `make` targets use it directly; prefix other commands with `uv run`.
+
+To upgrade Ansible, change its version in `pyproject.toml`, then run:
+
+```sh
+uv lock --upgrade
+make install-dependencies test-ansible
+```
+
+## Add an APT repository
+
+Use the `apt_source` role, because `apt_key` and `apt_repository` are deprecated:
+
+```yaml
+- name: Add the GitHub CLI source
+  import_role:
+    name: apt_source
+  vars:
+    apt_source_name: github-cli
+    apt_source_uri: https://cli.github.com/packages
+    apt_source_suite: stable
+    apt_source_key: https://cli.github.com/packages/githubcli-archive-keyring.gpg
+```
+
+For a PPA, give `apt_source_ppa: owner/name` instead of the URI and the suite.
 
 ## Debug a Task
 

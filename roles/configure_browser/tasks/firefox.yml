@@ -19,19 +19,14 @@
       tags:
         - apt
 
-    - name: 'Firefox: Add source to repositories list (Ubuntu)'
-      apt_repository:
-        repo: ppa:mozillateam/ppa
-        state: present
-        update_cache: true
-      when: ansible_facts['distribution']=="Ubuntu"
-
-    - name: 'Firefox: Add source to repositories list (Mint)'
-      apt_repository:
-        repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/mozillateam-ppa-jammy.gpg] https://ppa.launchpadcontent.net/mozillateam/ppa/ubuntu {{ distro_codename }} main
-        state: present
-        update_cache: true
-      when: ansible_facts['distribution']=="Linux Mint"
+    - name: 'Firefox: Add source to repositories list'
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: mozillateam
+        apt_source_ppa: mozillateam/ppa
+        apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x738BEB9321D1AAEC13EA9391AEBDF4819BE21867
+      when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
 
     - name: Update package policy
       blockinfile:

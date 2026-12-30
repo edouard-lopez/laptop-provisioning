@@ -4,10 +4,13 @@
     - fish
 
   block:
-    - name: Add Fish 3.x PPA source to repositories list
-      apt_repository:
-        repo: ppa:fish-shell/release-3
-        state: present
+    - name: 'Add Fish 3.x PPA source to repositories list'
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: fish-shell
+        apt_source_ppa: fish-shell/release-3
+        apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x88421E703EDC7AF54967DED473C9FCC9E2BB48DA
 
     - name: Install Fish Shell
       apt:
@@ -18,7 +21,7 @@
       get_url:
         url: https://git.io/fisher
         dest: /tmp/fisher_install
-        mode: 755
+        mode: '0755'
 
     - name: Install Fisher
       shell: >
@@ -52,7 +55,7 @@
       get_url:
         url: https://raw.githubusercontent.com/justinmayer/tacklebox/master/tools/install.fish
         dest: /tmp/tacklebox_install
-        mode: 755
+        mode: '0755'
 
     - name: Install Tacklebox Fish Plugins
       shell: /tmp/tacklebox_install

@@ -1,21 +1,14 @@
-[tool.poetry]
+[project]
 name = "laptop-provisioning"
 version = "0.1.0"
 description = "Restore Laptop with Ansible"
-authors = ["Edouard Lopez <contact@edouard-lopez.com>"]
+authors = [{ name = "Edouard Lopez", email = "contact@edouard-lopez.com" }]
 license = "MIT"
-package-mode = false
+requires-python = ">=3.13" # required by Ansible 15
+dependencies = ["ansible>=15.1,<16"]
 
+[dependency-groups]
+dev = ["ansible-lint>=26.11", "molecule>=26.12"]
 
-[tool.poetry.dependencies]
-python = "^3.9"
-ansible = "^5.9.0"
-pyyaml = "^6.0.3"
-
-[tool.poetry.group.dev.dependencies]
-molecule = "^3.6.1"
-ansible-lint = "^6.2.2"
-
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false

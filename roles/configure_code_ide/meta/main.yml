@@ -2,7 +2,7 @@ galaxy_info:
   author: Édouard Lopez
   description: Configure code editor and IDE
   license: MIT
-  min_ansible_version: 2.1
+  min_ansible_version: '2.22'
   platforms:
     - name: Ubuntu
       versions:

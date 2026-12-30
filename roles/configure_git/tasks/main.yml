@@ -16,19 +16,14 @@
     - gitlab
     - glab-cli
 
-- name: 'Github CLI: Install the gpg key'
-  apt_key:
-    url: 'https://cli.github.com/packages/githubcli-archive-keyring.gpg'
-    keyring: /usr/share/keyrings/githubcli-archive-keyring.gpg
-    state: present
-  tags:
-    - github-cli
-    
 - name: 'Github CLI: Add source to repositories list'
-  apt_repository:
-    repo: deb [signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg arch=amd64] https://cli.github.com/packages stable main
-    state: present
-    update_cache: true
+  import_role:
+    name: apt_source
+  vars:
+    apt_source_name: github-cli
+    apt_source_uri: https://cli.github.com/packages
+    apt_source_suite: stable
+    apt_source_key: https://cli.github.com/packages/githubcli-archive-keyring.gpg
   tags:
     - github-cli
 

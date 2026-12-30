@@ -5,17 +5,14 @@
     - brave
 
   block:
-    - name: 'Brave browser: add official GPG key'
-      apt_key:
-        url: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-        keyring: /usr/share/keyrings/brave-browser-archive-keyring.gpg
-        state: present
-
     - name: 'Brave browser: Add source to repositories list'
-      apt_repository:
-        repo: deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main
-        state: present
-        update_cache: true
+      import_role:
+        name: apt_source
+      vars:
+        apt_source_name: brave-browser
+        apt_source_uri: https://brave-browser-apt-release.s3.brave.com/
+        apt_source_suite: stable
+        apt_source_key: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
 
     - name: Install Brave browser
       apt:

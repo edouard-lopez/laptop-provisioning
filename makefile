@@ -2,6 +2,8 @@
 
 INTERACTIVE=true
 REMOTE_USER ?= ${USER}
+# where the uv installer puts it
+export PATH := ${HOME}/.local/bin:${PATH}
 
 default: \
 	install-requirements \
@@ -11,7 +13,7 @@ default: \
 
 .PHONY: check-playbook
 check-playbook:
-	ansible-playbook \
+	uv run ansible-playbook \
 		--ask-become-pass \
 		--inventory inventories/dev.ini \
 		--check \
@@ -20,7 +22,7 @@ check-playbook:
 
 .PHONY: deploy-ssh-key
 deploy-ssh-key:
-	ansible-playbook \
+	uv run ansible-playbook \
 		--ask-pass \
 		--ask-become-pass \
 		--inventory inventories/dev.ini \
@@ -29,27 +31,20 @@ deploy-ssh-key:
 
 
 .PHONY: install-requirements
-install-requirements: 
-	pip install \
-		--upgrade \
-		--user\
-		ansible \
-		ansible-lint
-	sudo apt install \
-		--yes \
-		python3.12 \
-		python3-venv
-	curl \
+install-requirements:
+	command -v uv > /dev/null \
+	|| curl \
+		--fail \
 		--show-error \
 		--silent \
 		--location \
-	https://install.python-poetry.org \
-	| python3 -
+	https://astral.sh/uv/install.sh \
+	| sh
 
 .PHONY: install-dependencies
-install-dependencies: 
-	poetry install
-	ansible-galaxy install \
+install-dependencies:
+	uv sync
+	uv run ansible-galaxy install \
 		--role-file requirements.yml
 
 .PHONY: install-dev-dependencies
@@ -59,12 +54,17 @@ install-dev-dependencies:
 		
 .PHONY: lint-playbooks
 lint-playbooks:
-	ansible-lint \
-		./localhost.yml
+	uv run ansible-lint
+
+.PHONY: test-ansible
+test-ansible: lint-playbooks
+	! grep --recursive --line-number --extended-regexp '\b(apt_key|apt_repository):' roles
+	uv run ansible-playbook --inventory inventories/dev.ini --syntax-check localhost.yml
+	uv run ansible-playbook --inventory inventories/dev.ini tests/apt_source.yml
 		
 .PHONY: test-locally
 test-locally:
-	ansible-playbook \
+	uv run ansible-playbook \
 		--ask-pass --ask-become-pass \
 		--inventory inventories/tests \
 		--user "${REMOTE_USER}" \
@@ -73,7 +73,7 @@ test-locally:
 
 
 configure:
-	ansible-playbook \
+	uv run ansible-playbook \
 		localhost.yml \
 		--inventory inventories/dev.ini \
 		--vault-password-file=.secret.txt \
@@ -85,7 +85,7 @@ AVAILABLE_ROLES = $(notdir $(wildcard $(ROLES_PATH)))
 TARGET_ROLES = $(subst _,-,$(AVAILABLE_ROLES)) 
 .PHONY: $(TARGET_ROLES)
 $(TARGET_ROLES):
-	ansible-playbook localhost.yml \
+	uv run ansible-playbook localhost.yml \
         --tags "$(subst configure-,,$@)" \
 		--vault-password-file=.secret.txt
 #	ansible-playbook ./roles/$(subst -,_,$@)/tasks/main.yml --ask-become-pass
@@ -93,12 +93,12 @@ $(TARGET_ROLES):
 # Specific roles
 .PHONY: configure-shell-fish
 configure-shell-fish:
-	ansible-playbook ./roles/configure_shells/tasks/main.yml \
+	uv run ansible-playbook ./roles/configure_shells/tasks/main.yml \
 		--ask-become-pass \
 		--tags fish
 
 .PHONY: configure-shell-zsh
 configure-shell-zsh:
-	ansible-playbook ./roles/configure_shells/tasks/main.yml \
+	uv run ansible-playbook ./roles/configure_shells/tasks/main.yml \
 		--ask-become-pass \
 		--tags zsh
