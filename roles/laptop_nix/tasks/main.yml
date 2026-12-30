@@ -3,7 +3,7 @@
 - name: Install Nix (Fedora)
   become: true
   ansible.builtin.dnf:
-    name: [nix, nix-daemon]
+    name: [nix, nix-daemon, nix-legacy] # Home Manager calls nix-env
   when: ansible_facts['os_family'] == 'RedHat'
 
 - name: Install Nix (Debian family)
