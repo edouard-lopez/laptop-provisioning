@@ -1,0 +1,6 @@
+---
+laptop_packages:
+  all:
+    - firefox
+  Debian:
+    - openssh-server

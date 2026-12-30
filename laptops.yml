@@ -1,0 +1,52 @@
+---
+# System configuration of the four laptops. Use it through laptops.mk (`make help`).
+- name: Check the inventory
+  hosts: all
+  gather_facts: false
+  tags: always
+  tasks:
+    - name: Require a real user name
+      ansible.builtin.assert:
+        that: ansible_user != 'CHANGE_ME'
+        fail_msg: "Set ansible_user in inventories/laptops/host_vars/{{ inventory_hostname }}.yml"
+        quiet: true
+
+- name: Configure every laptop
+  hosts: all
+  roles:
+    - role: laptop_packages
+      tags: packages
+
+- name: Configure the family laptops
+  hosts: family
+  roles:
+    - role: laptop_firefox
+      tags: firefox
+
+- name: Configure the personal laptops
+  hosts: personal
+  roles:
+    - role: laptop_docker
+      tags: docker
+    - role: laptop_nix
+      tags: nix
+    - role: laptop_dotfiles
+      tags: dotfiles
+
+- name: Upgrade system packages
+  hosts: all
+  become: true
+  tags: [never, upgrade]
+  tasks:
+    - name: Upgrade apt packages
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Upgrade dnf packages
+      ansible.builtin.dnf:
+        name: '*'
+        state: latest # noqa: package-latest
+        update_cache: true
+      when: ansible_facts['os_family'] == 'RedHat'

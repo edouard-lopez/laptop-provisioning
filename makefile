@@ -102,3 +102,5 @@ configure-shell-zsh:
 	ansible-playbook ./roles/configure_shells/tasks/main.yml \
 		--ask-become-pass \
 		--tags zsh
+
+include laptops.mk

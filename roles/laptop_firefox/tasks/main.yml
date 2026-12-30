@@ -1,0 +1,15 @@
+---
+- name: Create the Firefox policy directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/firefox/policies
+    state: directory
+    mode: '0755'
+
+- name: Install uBlock Origin by default
+  become: true
+  ansible.builtin.copy:
+    src: policies.json
+    dest: /etc/firefox/policies/policies.json
+    mode: '0644'
+    backup: true
