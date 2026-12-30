@@ -40,4 +40,9 @@ as_ed8 '
     test "$(readlink ~/.config/systemd/user/tinty-theme.timer)" = ~/dotfiles/systemd/tinty-theme.timer
     ~/apps/tinty --version
 '
+
+# The expected password comes from LessPass itself: a wrong one would lock you out of accounts.
+lesspass=$package/home-path/bin/lesspass
+test "$("$lesspass" site login masterpassword)" = 'cp$=}`taN2LZ=PF@'
+LESSPASS_MASTER_PASSWORD=masterpassword "$lesspass" --only-fingerprint
 echo 'Activation works'

@@ -68,6 +68,8 @@ Only the Nix part can be rolled back.
   `install.sh`. `make rollback` leaves them in place.
 - **To add a tool**, find it on [search.nixos.org](https://search.nixos.org/packages), add it to `packages`,
   then run `make home`. To only try it: `nix shell nixpkgs#cowsay`.
+- **LessPass** has its own file, `home/packages/lesspass.nix`, because the `lp` function needs a newer version than
+  Nixpkgs has. `make update` does not upgrade it: change `version` and `hash` there.
 
 On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
 links. If it happens, run `make home` again.
