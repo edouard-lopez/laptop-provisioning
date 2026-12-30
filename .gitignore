@@ -1,3 +1,4 @@
 roles/example_role
 *secret*
 .venv/
+.ansible/

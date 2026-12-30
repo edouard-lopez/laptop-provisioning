@@ -44,6 +44,10 @@ upgrade: ## Upgrade the system packages of HOST (sudo)
 	$(PLAYBOOK) --tags upgrade $(ARGS)
 
 # Quality
+.PHONY: test
+test: ## Run the tests that need no Ansible (no sudo, no changes)
+	@failed=0; for file in tests/*.fish; do echo "# $$file"; fish --no-config "$$file" || failed=1; done; exit $$failed
+
 .PHONY: lint
 lint: ## Check the syntax of the playbook
 	uv run ansible-playbook laptops.yml --inventory inventories/laptops/hosts.yml --syntax-check

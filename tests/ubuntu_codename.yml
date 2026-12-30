@@ -1,0 +1,18 @@
+---
+# Third-party apt repositories need the Ubuntu codename, also on Linux Mint.
+- name: Test the Ubuntu codename of each distribution
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Check one distribution
+      ansible.builtin.include_tasks: tasks/ubuntu_codename.yml
+      loop:
+        - { distribution: Ubuntu, version: '26', release: stonking, expected: stonking }
+        - { distribution: Linux Mint, version: '22', release: zena, expected: noble }
+        - { distribution: Linux Mint, version: '21', release: virginia, expected: jammy }
+      loop_control:
+        loop_var: case
+        label: "{{ case.distribution }} {{ case.version }}"

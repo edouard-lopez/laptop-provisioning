@@ -46,6 +46,19 @@ Every other Firefox setting stays free. There are no parental controls.
 `laptop_packages` in `inventories/laptops/group_vars/` has the names shared by all distributions under
 `all`, and the others under `Debian` (Ubuntu and Mint) or `RedHat` (Fedora).
 
+## Tests
+
+| Command | Checks | Needs |
+|---|---|---|
+| `make test` | Inventory, packages, roles per laptop, `make` targets | fish and PyYAML |
+| `make test-ansible` | Lint, playbook syntax, apt repositories | `make install` |
+
+Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both, then applies the configuration
+twice in Fedora, Ubuntu and Mint containers: the second time must change nothing.
+
+To add a test, create `tests/<subject>.fish` that starts by sourcing `tests/lib/helpers.fish` and ends with
+`finish`, or an Ansible playbook `tests/<subject>.yml`. Both are found automatically.
+
 ## The older play
 
 `localhost.yml` still targets the local machine and only supports Ubuntu and Mint.
