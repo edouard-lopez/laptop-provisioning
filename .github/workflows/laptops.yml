@@ -1,0 +1,71 @@
+name: laptops
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Really apply each profile, in a throwaway container of the same distribution.
+  apply:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { host: t490, image: 'fedora:44' }
+          - { host: x1, image: 'ubuntu:26.10' }
+          - { host: malin, image: 'linuxmintd/mint22.3-amd64' }
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    env:
+      ANSIBLE_ENABLE_TASK_DEBUGGER: 'false'
+      DEBIAN_FRONTEND: noninteractive
+      # Read by make. Containers have no systemd and run as root.
+      HOST: ${{ matrix.host }}
+      THIS_HOST: ${{ matrix.host }}
+      BECOME_FLAGS: ''
+      ARGS: -e ansible_user=root --skip-tags service
+    steps:
+      - name: Install make, Ansible and the test tools
+        run: |
+          if command -v dnf; then
+            dnf install -y make ansible-core git fish python3-pyyaml
+          else
+            apt-get update
+            apt-get install -y make ansible-core git fish python3-yaml
+          fi
+      - uses: actions/checkout@v7
+      - run: env -u HOST -u ARGS -u BECOME_FLAGS make test
+      - run: make lint
+      - name: Dry run
+        run: make check
+      - name: Apply
+        run: make apply
+      - name: Apply again, expecting no change
+        run: |
+          make apply > second-run.log || { cat second-run.log; exit 1; }
+          cat second-run.log
+          grep -E 'changed=0 .*failed=0' second-run.log
+      - name: Nix only on personal laptops
+        run: |
+          if [ "$HOST" = malin ]; then ! command -v nix; else nix --version; fi
+
+  home:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Build the user environment of both laptops
+        run: nix flake check --print-build-logs
+      - name: No systemd user unit, because of SELinux on Fedora
+        run: |
+          for host in x1 t490; do
+            nix build --out-link "$host" ".#homeConfigurations.$host.activationPackage"
+            find "$host/home-files/" | sort
+            test ! -e "$host/home-files/.config/systemd"
+          done
+      - name: Show the lock file
+        run: cat flake.lock
