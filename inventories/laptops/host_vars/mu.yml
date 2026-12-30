@@ -1,0 +1,5 @@
+---
+# This account must be able to use sudo.
+ansible_user: mu
+# Same address as in ~/.ssh/config.
+ansible_host: 192.168.8.118

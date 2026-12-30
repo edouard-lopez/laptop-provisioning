@@ -13,7 +13,8 @@
   vars:
     apt_source_name: hashicorp
     apt_source_uri: https://apt.releases.hashicorp.com
-    apt_source_suite: '{{ distro_codename }}'
+    # HashiCorp has no Ubuntu 26.10 repository, so use the one of 26.04.
+    apt_source_suite: "{{ 'resolute' if ubuntu_codename == 'stonking' else ubuntu_codename }}"
     apt_source_key: https://apt.releases.hashicorp.com/gpg
   tags:
     - terraform
