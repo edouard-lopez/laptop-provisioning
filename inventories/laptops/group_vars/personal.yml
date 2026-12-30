@@ -1,0 +1,32 @@
+---
+ansible_user: ed8
+
+login_shell: /usr/bin/fish
+
+# 'all' has the names that Ubuntu and Fedora share, the others are per os_family.
+laptop_packages:
+  all:
+    - acpi
+    - alacritty
+    - curl
+    - fish
+    - fprintd
+    - gawk
+    - git
+    - git-gui
+    - gitk
+    - make
+    - meld
+    - net-tools
+    - tmux
+    - xclip
+  Debian:
+    - gnupg
+    - libpam-fprintd
+    - openssh-server
+    - vim
+  RedHat:
+    - fprintd-pam
+    - gnupg2
+    - openssh-server
+    - vim-enhanced

@@ -1,0 +1,6 @@
+---
+# ~/.ssh/config starts fish on every host, which would break Ansible's SSH commands.
+ansible_ssh_extra_args: -o RemoteCommand=none -o RequestTTY=no
+
+# The system Python has the apt and dnf bindings, the one in .venv does not.
+ansible_python_interpreter: /usr/bin/python3
