@@ -75,6 +75,8 @@ Only the Nix part can be rolled back.
   `atuin import auto` once to copy the existing history.
 - **icons-in-terminal** is not preferred over the terminal font: it uses the same code points as Nerd Fonts for other
   icons, which would break those of `eza`.
+- **Papirus** is in `home/papirus.nix`, which also selects `Papirus-Dark` in Cinnamon and GNOME. For another folder
+  color, set `laptop.folderColor` in `home/common.nix`, or in `home/hosts/` for one laptop.
 
 On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
 links. If it happens, run `make home` again.

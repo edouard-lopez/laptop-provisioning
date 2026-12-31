@@ -51,6 +51,13 @@ as_ed8 '
 "$package/home-path/bin/atuin" --version
 test -f "$package/home-path/share/fonts/truetype/icons-in-terminal.ttf"
 
+# Papirus
+as_ed8 '
+    test -f ~/.local/share/icons/Papirus-Dark/index.theme
+    grep --quiet --text Papirus-Dark ~/.config/dconf/user
+'
+readlink "$package/home-files/.local/share/icons/Papirus/48x48/places/folder.svg" | grep '^folder-blue'
+
 # The expected password comes from LessPass itself: a wrong one would lock you out of accounts.
 lesspass=$package/home-path/bin/lesspass
 test "$("$lesspass" site login masterpassword)" = 'cp$=}`taN2LZ=PF@'
