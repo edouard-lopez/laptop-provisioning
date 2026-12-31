@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Activate a user environment for a throwaway ed8 user, over what install.sh leaves.
+# Run the install.sh of the dotfiles for a throwaway ed8 user, then activate a user
+# environment over it: this is the migration of an existing laptop.
 # CI only: it creates that user. Usage: tests/activate-home.sh <activation package>
 set -euo pipefail
 
@@ -19,9 +20,15 @@ as_ed8 '
         git clone --quiet "https://github.com/edouard-lopez/$repo.git" ~/projets/ed8/$repo
     done
     ln -s ~/projets/ed8/dotfiles ~/dotfiles
-    ln -s ~/dotfiles/.bashrc ~/.bashrc-link && mv --force ~/.bashrc-link ~/.bashrc
-    ln -s ~/dotfiles/.tmux/.tmux ~/.tmux
-    echo "mine" > ~/.vimrc
+
+    # The last install.sh used on the laptops, even if the dotfiles no longer have it.
+    git -C ~/dotfiles checkout --quiet 9a77622 -- install.sh
+    mkdir -p ~/.config/fish ~/.ssh ~/.vim
+    bash ~/dotfiles/install.sh
+    test "$(readlink ~/.bashrc)" = ~/dotfiles/.bashrc
+    test -f ~/.config/fish/conf.d/abbr.fish
+
+    rm ~/.vimrc && echo "mine" > ~/.vimrc
 '
 
 for run in first second; do
@@ -38,6 +45,8 @@ as_ed8 '
     done
     test "$(readlink --canonicalize ~/.tmux/toggle_mouse.sh)" = ~/projets/ed8/tmux-config/.tmux/toggle_mouse.sh
     test "$(readlink ~/.config/systemd/user/tinty-theme.timer)" = ~/dotfiles/systemd/tinty-theme.timer
+    for file in AGENTS.md .http-cheatsheet.md; do test ~/"$file" -ef ~/dotfiles/"$file"; done
+    test ~/.config/fish/conf.d/abbr.fish -ef ~/dotfiles/includes/fish/conf.d/abbr.fish
     ~/apps/tinty --version
 '
 echo 'Activation works'
