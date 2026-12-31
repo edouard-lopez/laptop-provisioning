@@ -18,7 +18,7 @@
     #     snap connect glab:ssh-keys
 
     - name: Install Gitlab CLI
-      apt:
+      ansible.builtin.package:
         name: glab
 
     - name: Add `glab` completions to Fish

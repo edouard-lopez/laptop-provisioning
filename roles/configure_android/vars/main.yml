@@ -1,0 +1,19 @@
+---
+android_packages:
+  Debian:
+    - adb
+    - fastboot
+    - gmtp
+    - go-mtpfs
+    - gvfs-backends
+    - heimdall-flash-frontend
+    - libmtp-dev
+    - mtp-tools
+  RedHat:
+    - android-tools
+    - gvfs-mtp
+    - heimdall
+    - heimdall-frontend
+    - jmtpfs
+    - libmtp-devel
+    - libmtp-examples

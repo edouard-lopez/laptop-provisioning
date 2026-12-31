@@ -7,7 +7,7 @@
 
   block:
     - name: Install Highlight from repository
-      apt:
+      ansible.builtin.package:
         name:
           - highlight
         state: present

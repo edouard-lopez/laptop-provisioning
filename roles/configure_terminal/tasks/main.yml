@@ -7,7 +7,7 @@
   block:
     - name: Install terminal
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - guake
         state: present
@@ -36,7 +36,7 @@
 
     - name: Install Monitoring tools
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - htop
         state: present
@@ -45,7 +45,7 @@
 
     - name: Install Bat
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - bat
         state: present
@@ -54,7 +54,7 @@
 
     - name: Install Fdfind
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - fd-find
         state: present
@@ -62,7 +62,7 @@
         - find
 
     - name: Install just (command runner) https://github.com/casey/just
-      apt:
+      ansible.builtin.package:
         name: just
         state: present
       tags:
@@ -78,7 +78,7 @@
 
     - name: Install direnv
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - direnv
         state: present
@@ -87,7 +87,7 @@
 
     - name: Install ripgrep
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - ripgrep
         state: present
@@ -97,7 +97,7 @@
 
     - name: Install eza (exa replacement)
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - eza
         state: present

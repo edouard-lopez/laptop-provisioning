@@ -6,6 +6,7 @@
 
   block:
     - name: 'Firefox: Remove snap package'
+      when: ansible_facts['os_family'] == 'Debian'
       snap:
         name: firefox
         state: absent
@@ -13,7 +14,8 @@
         - snap
 
     - name: 'Firefox: Remove apt package'
-      apt:
+      when: ansible_facts['os_family'] == 'Debian'
+      ansible.builtin.package:
         name: firefox
         state: absent
       tags:
@@ -26,9 +28,9 @@
         apt_source_name: mozillateam
         apt_source_ppa: mozillateam/ppa
         apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x738BEB9321D1AAEC13EA9391AEBDF4819BE21867
-      when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
 
     - name: Update package policy
+      when: ansible_facts['os_family'] == 'Debian'
       blockinfile:
         path: /etc/apt/preferences.d/firefox-for-nosnaps
         create: true
@@ -37,8 +39,8 @@
           Pin: release o=LP-PPA-mozillateam
           Pin-Priority: 1001
 
-    - name: 'Firefox: Install apt package (from PPA)'
-      apt:
+    - name: 'Firefox: Install package (from the PPA on Ubuntu and Mint)'
+      ansible.builtin.package:
         name: firefox
         state: present
       tags:

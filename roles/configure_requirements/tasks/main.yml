@@ -13,8 +13,28 @@
 
     - name: Install snap
       become: true
-      apt:
+      ansible.builtin.package:
         update_cache: yes
         name:
           - snapd
         state: present
+
+    - name: Start snapd (Fedora)
+      become: true
+      ansible.builtin.systemd_service:
+        name: snapd.socket
+        enabled: true
+        state: started
+      when: ansible_facts['os_family'] == 'RedHat'
+      tags:
+        - snap
+
+    - name: Allow classic snaps (Fedora)
+      become: true
+      ansible.builtin.file:
+        src: /var/lib/snapd/snap
+        dest: /snap
+        state: link
+      when: ansible_facts['os_family'] == 'RedHat'
+      tags:
+        - snap

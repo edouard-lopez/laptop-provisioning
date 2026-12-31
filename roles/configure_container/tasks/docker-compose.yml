@@ -9,9 +9,8 @@
 
   block:
     - name: Install Docker packages 
-      apt:
-        name:
-          - docker-compose-plugin
+      ansible.builtin.package:
+        name: "{{ docker_compose_packages[ansible_facts['os_family']] }}"
 
     - name: Create Docker cli-plugin directory
       become: false

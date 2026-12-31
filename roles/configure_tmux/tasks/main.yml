@@ -6,7 +6,7 @@
 
   block:
     - name: Install Tmux
-      apt:
+      ansible.builtin.package:
         name:
           - tmux
         state: present
@@ -14,7 +14,7 @@
         - essential
 
     - name: Install requirements
-      apt:
+      ansible.builtin.package:
         name:
           # - xcopy # doesn't exist anymore?
           - xclip
@@ -36,13 +36,13 @@
         - configuration
 
     - name: Install acpi for tmux-battery plugin
-      apt:
+      ansible.builtin.package:
         name:
           - acpi
         state: present
 
     - name: Install package for tmux-network plugin
-      apt:
+      ansible.builtin.package:
         name:
           - gawk
           - net-tools

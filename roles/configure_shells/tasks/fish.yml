@@ -15,7 +15,6 @@
         apt_source_replaced_files:
           - ppa_launchpadcontent_net_fish_shell_release_3_ubuntu.list
           - 'ppa_fish_shell_release_3_{{ ubuntu_codename }}.list'
-      when: ansible_facts['os_family'] == 'Debian'
 
     - name: Install Fish Shell
       ansible.builtin.package:

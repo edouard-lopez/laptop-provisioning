@@ -6,7 +6,7 @@
 
   block:
     - name: Install Vim
-      apt:
+      ansible.builtin.package:
         name:
           - vim
         state: present

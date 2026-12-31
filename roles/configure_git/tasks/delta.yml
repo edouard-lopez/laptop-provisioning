@@ -6,7 +6,7 @@
 
   block:
     - name: Install Delta from repository
-      apt:
+      ansible.builtin.package:
         name: git-delta
 
     - name: Add config for Preview in Terminal Tool

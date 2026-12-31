@@ -66,6 +66,7 @@ playbook `tests/<subject>.yml`. Both are found automatically.
 
 ## The older play
 
-`localhost.yml` still targets the local machine and only supports Ubuntu and Mint.
+`localhost.yml` still targets the local machine and supports Ubuntu, Mint and Fedora.
+Packages whose name differs are listed per distribution family in the `vars` of their role.
 Its apt repositories follow the installed release. For a new Mint major version, add its Ubuntu codename
 to `mint_ubuntu_codenames` in `group_vars/all.yml`.

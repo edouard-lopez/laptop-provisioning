@@ -5,18 +5,16 @@
 
   block:
     - name: Install Shutter (screenshot)
-      apt:
+      ansible.builtin.package:
         name:
           - shutter
         state: present
       tags:
         - shutter
 
-    - name: Install ibus
-      apt:
-        name:
-          - ibus
-          - diodon
+    - name: Install ibus and a clipboard manager
+      ansible.builtin.package:
+        name: "{{ input_packages[ansible_facts['os_family']] }}"
         state: present
 
     - name: ulauncher tasks

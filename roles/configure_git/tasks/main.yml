@@ -1,6 +1,6 @@
 ---
 - name: Install git, git-gui and gitk
-  apt:
+  ansible.builtin.package:
     name:
       - git
       - git-gui
@@ -28,7 +28,7 @@
     - github-cli
 
 - name: Install the gh
-  apt:
+  ansible.builtin.package:
     name: gh
     state: present
   tags:

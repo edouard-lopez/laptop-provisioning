@@ -5,7 +5,7 @@
 
   block:
     - name: Install GPG
-      apt:
+      ansible.builtin.package:
         name:
           - gnupg
       notify: 
@@ -27,10 +27,18 @@
             apt_source_name: howdy
             apt_source_ppa: boltgolt/howdy
             apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2802FD7D4CBF1B050BDE8F3D8CEBC97F3E9E1D58
-          when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
+
+        - name: 'Howdy: Add COPR source to repositories list (Fedora)'
+          ansible.builtin.yum_repository:
+            name: howdy
+            description: Howdy
+            baseurl: https://download.copr.fedorainfracloud.org/results/principis/howdy/fedora-$releasever-$basearch/
+            gpgkey: https://download.copr.fedorainfracloud.org/results/principis/howdy/pubkey.gpg
+            gpgcheck: true
+          when: ansible_facts['os_family'] == 'RedHat'
 
         - name: Install howdy
-          apt:
+          ansible.builtin.package:
             name:
               - howdy
             state: present

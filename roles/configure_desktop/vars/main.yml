@@ -1,0 +1,9 @@
+---
+# Fedora has no Diodon.
+input_packages:
+  Debian:
+    - ibus
+    - diodon
+  RedHat:
+    - ibus
+    - copyq

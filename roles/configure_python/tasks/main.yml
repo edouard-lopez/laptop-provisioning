@@ -5,7 +5,7 @@
 
   block:
     - name: Install Python 3
-      apt:
+      ansible.builtin.package:
         name:
           - python3
         state: present
@@ -14,7 +14,7 @@
         - essential
 
     - name: Install pip and pipx
-      apt:
+      ansible.builtin.package:
         name:
           - pipx
           - python3-pip
@@ -59,22 +59,8 @@
 
     - name: Install system dependencies (requird for ASDF install)
       become: true
-      apt:
+      ansible.builtin.package:
         update_cache: yes
-        name:
-          - build-essential
-          - libssl-dev
-          - zlib1g-dev
-          - libbz2-dev
-          - libreadline-dev
-          - libsqlite3-dev
-          - curl
-          - libncurses-dev
-          - xz-utils
-          - tk-dev
-          - libxml2-dev
-          - libxmlsec1-dev
-          - libffi-dev
-          - liblzma-dev
+        name: "{{ python_build_packages[ansible_facts['os_family']] }}"
       tags:
         - asdf
