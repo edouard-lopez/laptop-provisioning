@@ -1,0 +1,19 @@
+---
+- name: Create the account
+  become: true
+  ansible.builtin.user:
+    name: "{{ ssh_admin_user }}"
+    comment: Ansible
+    shell: /bin/bash
+    password: '*' # no password opens it, only a key
+    update_password: on_create
+    system: true # keeps it off the login screen
+  register: ssh_access_new_account
+
+- name: Allow it to use sudo without a password
+  become: true
+  ansible.builtin.copy:
+    content: "{{ ssh_admin_user }} ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    dest: "/etc/sudoers.d/{{ ssh_admin_user }}"
+    mode: '0440'
+    validate: visudo -cf %s

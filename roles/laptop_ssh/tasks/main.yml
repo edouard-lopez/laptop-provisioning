@@ -1,0 +1,78 @@
+---
+- name: Create the dedicated Ansible account
+  ansible.builtin.import_tasks: admin_user.yml
+  when: ssh_admin_user is defined
+
+- name: Authorize the SSH public keys
+  become: true
+  ansible.posix.authorized_key:
+    user: "{{ item.0 }}"
+    key: "{{ lookup('file', item.1) }}"
+  # A dry run has not created the dedicated account, so it cannot look up its home.
+  when: not (ansible_check_mode and ssh_access_new_account is changed and item.0 == ssh_admin_user)
+  loop: "{{ ssh_access_accounts | product(query('fileglob', ssh_access_public_keys ~ '/*.pub')) }}"
+  loop_control:
+    label: "{{ item.0 }}: {{ item.1 | basename }}"
+
+- name: Start the SSH server
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ ssh_access_service }}"
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+  tags: service
+
+# From here on, a failure leaves password login as it was.
+- name: Check that the key opens each account
+  ansible.builtin.import_tasks: log_in.yml
+
+- name: Accept only keys, and undo it if they stop working
+  block:
+    - name: Turn off password login
+      become: true
+      ansible.builtin.copy:
+        src: 00-key-only.conf
+        dest: /etc/ssh/sshd_config.d/00-key-only.conf
+        mode: '0644'
+      register: ssh_access_config
+
+    - name: Check that the SSH server refuses passwords
+      become: true
+      ansible.builtin.command: /usr/sbin/sshd -T
+      # OpenSSH 10 capitalizes the names, older versions do not.
+      register: ssh_access_effective
+      changed_when: false
+      failed_when: >-
+        ssh_access_effective.rc != 0
+        or 'passwordauthentication no' not in (ssh_access_effective.stdout | lower).splitlines()
+        or 'kbdinteractiveauthentication no' not in (ssh_access_effective.stdout | lower).splitlines()
+
+    - name: Reload the SSH server
+      become: true
+      ansible.builtin.systemd_service:
+        name: "{{ ssh_access_service }}"
+        state: reloaded
+      when: ssh_access_config is changed and not ansible_check_mode
+      tags: service
+
+    - name: Check that the key still opens each account
+      ansible.builtin.import_tasks: log_in.yml
+
+  rescue:
+    - name: Restore password login
+      become: true
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d/00-key-only.conf
+        state: absent
+
+    - name: Reload the SSH server with password login
+      become: true
+      ansible.builtin.systemd_service:
+        name: "{{ ssh_access_service }}"
+        state: reloaded
+      tags: service
+
+    - name: Report the failure
+      ansible.builtin.fail:
+        msg: "Key-only login did not work on {{ inventory_hostname }}, so password login was restored."

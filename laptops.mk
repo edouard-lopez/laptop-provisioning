@@ -6,7 +6,7 @@ HOST ?= $(THIS_HOST)
 BECOME_FLAGS ?= --ask-become-pass
 ARGS ?=
 
-LOCAL_FLAG := $(if $(filter $(HOST),$(THIS_HOST)),--connection local)
+LOCAL_FLAG := $(if $(filter $(HOST),$(THIS_HOST)),--connection local --extra-vars ssh_login_address=127.0.0.1)
 PLAYBOOK = uv run ansible-playbook laptops.yml \
 	--inventory inventories/laptops/hosts.yml \
 	--limit $(HOST) $(LOCAL_FLAG) $(BECOME_FLAGS)

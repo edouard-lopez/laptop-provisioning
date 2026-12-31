@@ -1,0 +1,25 @@
+---
+# Runs on the laptop you type on. BatchMode never asks for a password or passphrase: load the key with ssh-add first.
+- name: Log in with the key only
+  ansible.builtin.command:
+    argv:
+      - ssh
+      - -o
+      - BatchMode=yes
+      - -o
+      - PreferredAuthentications=publickey
+      - -o
+      - ControlPath=none
+      - -o
+      - RemoteCommand=none
+      - -o
+      - StrictHostKeyChecking=accept-new
+      - -o
+      - ConnectTimeout=10
+      - "{{ item }}@{{ ssh_login_address | default(hostvars[inventory_hostname]['ansible_host']) | default(inventory_hostname) }}"
+      - 'true'
+  loop: "{{ ssh_access_accounts }}"
+  delegate_to: localhost
+  connection: local
+  become: false
+  changed_when: false

@@ -40,7 +40,7 @@ jobs:
       HOST: ${{ matrix.host }}
       THIS_HOST: ${{ matrix.host }}
       BECOME_FLAGS: ''
-      ARGS: -e ansible_user=root --skip-tags service
+      ARGS: -e ansible_user=tester --skip-tags service
     steps:
       - name: Install what make install expects
         run: |
@@ -48,8 +48,33 @@ jobs:
           else apt-get update && apt-get install --yes make sudo; fi
       - uses: actions/checkout@v7
       - run: make install
+      # No systemd here, so start sshd by hand. The key pair stands for yours.
+      - name: Start an SSH server that accepts passwords
+        run: |
+          if command -v dnf; then dnf install --assumeyes openssh-server openssh-clients
+          else apt-get install --yes openssh-server openssh-client; fi
+          useradd --create-home tester
+          ssh-keygen -A
+          mkdir -p /run/sshd ~root/.ssh
+          ssh-keygen -q -t ed25519 -N '' -f ~root/.ssh/id_ed25519
+          cp ~root/.ssh/id_ed25519.pub roles/deploy_ssh_keys/public_keys/ci.pub
+          /usr/sbin/sshd
+          ssh -o PreferredAuthentications=none -o StrictHostKeyChecking=accept-new tester@127.0.0.1 2>&1 | grep password
       - name: Dry run
         run: make check
+      - name: Keep passwords when the key does not work
+        run: |
+          mv ~root/.ssh/id_ed25519 ~root/.ssh/hidden
+          if make apply ARGS="$ARGS --tags ssh"; then exit 1; fi
+          mv ~root/.ssh/hidden ~root/.ssh/id_ed25519
+          test ! -e /etc/ssh/sshd_config.d/00-key-only.conf
+      - name: Restore passwords when the change does not work
+        run: |
+          cp /etc/ssh/sshd_config /tmp/sshd_config
+          sed -i '1i PasswordAuthentication yes' /etc/ssh/sshd_config
+          if make apply ARGS="$ARGS --tags ssh"; then exit 1; fi
+          cp /tmp/sshd_config /etc/ssh/sshd_config
+          test ! -e /etc/ssh/sshd_config.d/00-key-only.conf
       - name: Apply
         run: make apply
       - name: Apply again, expecting no change
@@ -57,3 +82,13 @@ jobs:
           make apply > second-run.log || { cat second-run.log; exit 1; }
           cat second-run.log
           grep -E 'changed=0 .*failed=0' second-run.log
+      - name: Only keys open the laptop
+        run: |
+          kill -HUP "$(cat /run/sshd.pid)" # what a systemd reload does
+          sleep 1
+          ssh -o BatchMode=yes tester@127.0.0.1 true
+          if [ "$HOST" = malin ]; then ssh -o BatchMode=yes ansible@127.0.0.1 sudo --non-interactive true; fi
+          methods=$(ssh -o PreferredAuthentications=none tester@127.0.0.1 2>&1 || true)
+          echo "$methods"
+          echo "$methods" | grep publickey
+          if echo "$methods" | grep -E 'password|keyboard-interactive'; then exit 1; fi
