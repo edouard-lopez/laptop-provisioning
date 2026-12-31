@@ -79,7 +79,7 @@ clean: only-personal ## Delete user environments older than 30 days
 # Quality
 .PHONY: test
 test: ## Run the tests that need no Ansible (no sudo, no changes)
-	@failed=0; for file in tests/*.fish; do echo "# $$file"; fish --no-config "$$file" || failed=1; done; exit $$failed
+	@failed=0; for file in tests/*.test.fish; do echo "# $$file"; fish --no-config "$$file" || failed=1; done; exit $$failed
 
 .PHONY: lint
 lint: ## Check the syntax of the playbook
