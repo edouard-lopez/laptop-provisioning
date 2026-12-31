@@ -6,7 +6,7 @@
 - name: Authorize the SSH public keys
   become: true
   ansible.posix.authorized_key:
-    user: "{{ item }}"
+    user: "{{ item.0 }}"
     key: "{{ lookup('file', item.1) }}"
   # A dry run has not created the dedicated account, so it cannot look up its home.
   when: not (ansible_check_mode and ssh_access_new_account is changed and item.0 == ssh_admin_user)
