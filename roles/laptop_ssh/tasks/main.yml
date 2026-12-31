@@ -40,12 +40,13 @@
     - name: Check that the SSH server refuses passwords
       become: true
       ansible.builtin.command: /usr/sbin/sshd -T
+      # OpenSSH 10 capitalizes the names, older versions do not.
       register: ssh_access_effective
       changed_when: false
       failed_when: >-
         ssh_access_effective.rc != 0
-        or 'passwordauthentication no' not in ssh_access_effective.stdout_lines
-        or 'kbdinteractiveauthentication no' not in ssh_access_effective.stdout_lines
+        or 'passwordauthentication no' not in (ssh_access_effective.stdout | lower).splitlines()
+        or 'kbdinteractiveauthentication no' not in (ssh_access_effective.stdout | lower).splitlines()
 
     - name: Reload the SSH server
       become: true
