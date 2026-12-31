@@ -21,15 +21,7 @@
   loop: [dotfiles, tmux-config]
   when: not laptop_dotfiles_existing.stat.exists
 
-- name: Clone the tmux plugin manager
-  ansible.builtin.git:
-    repo: https://github.com/tmux-plugins/tpm.git
-    dest: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/tmux-config/.tmux/plugins/tpm"
-    version: HEAD
-    update: false
-  when: not laptop_dotfiles_existing.stat.exists
-
-# Last, because an existing ~/dotfiles means that everything above is done.
+# After the clones, because an existing ~/dotfiles means that they are done.
 - name: Link ~/dotfiles
   ansible.builtin.file:
     src: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/dotfiles"
@@ -37,3 +29,11 @@
     state: link
     force: "{{ ansible_check_mode }}" # the clone does not exist yet in a dry run
   when: not laptop_dotfiles_existing.stat.exists
+
+# The place where ~/.tmux leads. Dotfiles that existed before may lack it.
+- name: Clone the tmux plugin manager
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm.git
+    dest: "{{ ansible_facts['user_dir'] }}/dotfiles/.tmux/.tmux/plugins/tpm"
+    version: HEAD
+    update: false

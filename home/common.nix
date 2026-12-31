@@ -55,6 +55,7 @@ in
           ".bcrc"
           ".gitconfig"
           ".gitignore"
+          ".http-cheatsheet.md" # read by the htc function
           ".my-posixrc"
           ".vim/coc.vim"
           ".vim/colors" # the themes that tinty downloads
@@ -64,6 +65,7 @@ in
           ".vimrc"
           ".xinputrc"
           ".zshrc"
+          "AGENTS.md" # instructions of the coding agents, for every project
         ]
         // {
           ".ssh/config" = link "ssh.config";

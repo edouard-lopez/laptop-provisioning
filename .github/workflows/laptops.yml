@@ -57,6 +57,13 @@ jobs:
           make apply > second-run.log || { cat second-run.log; exit 1; }
           cat second-run.log
           grep -E 'changed=0 .*failed=0' second-run.log
+      - name: Add the tmux plugin manager to existing dotfiles
+        if: matrix.host != 'malin'
+        run: |
+          tpm=/root/projets/ed8/tmux-config/.tmux/plugins/tpm
+          rm -r "$tpm"
+          make apply ARGS="$ARGS --tags dotfiles"
+          test -x "$tpm/tpm"
       - name: Nix only on personal laptops
         run: |
           if [ "$HOST" = malin ]; then ! command -v nix; else nix --version; fi
@@ -78,7 +85,9 @@ jobs:
             find "$host/home-files/" | sort
             test ! -e "$host/home-files/.config/systemd"
           done
-      - name: Activate over the links and copies of install.sh
+      - name: Install what install.sh expects
+        run: sudo apt-get update && sudo apt-get install --yes fish rsync
+      - name: Run install.sh, then activate over its links and copies
         run: bash tests/activate-home.sh t490
       - name: Show the lock file
         run: cat flake.lock

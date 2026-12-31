@@ -17,8 +17,14 @@ end
 @test "Nix has tasks for Ubuntu and Fedora" "$(query roles/laptop_nix/tasks/main.yml "sorted(k.split('.')[-1] for t in d for k in t if k in ('ansible.builtin.apt', 'ansible.builtin.dnf'))")" = "['apt', 'dnf']"
 @test "the Nix daemon can be skipped in containers" "$(query roles/laptop_nix/tasks/main.yml "[t.get('tags') for t in d if 'ansible.builtin.systemd_service' in t]")" = "['service']"
 @test "existing clones are never updated" "$(query roles/laptop_dotfiles/tasks/main.yml "{t['ansible.builtin.git']['update'] for t in d if 'ansible.builtin.git' in t}")" = "{False}"
+set tpm_task "next(t for t in d if 'tpm' in t.get('ansible.builtin.git', {}).get('repo', ''))"
+@test "the tmux plugin manager is also added to existing dotfiles" "$(query roles/laptop_dotfiles/tasks/main.yml "$tpm_task.get('when')")" = None
+@test "the tmux plugin manager goes where ~/.tmux leads" "$(query roles/laptop_dotfiles/tasks/main.yml "$tpm_task.get('ansible.builtin.git').get('dest')" | matches "/dotfiles/.tmux/.tmux/plugins/tpm")" = yes
 
 # Home Manager
+for file in .http-cheatsheet.md AGENTS.md
+    @test "$file is linked, like install.sh did" "$(matches "\"$file\"" <home/common.nix)" = yes
+end
 for host in (query $hosts "'\n'.join(d['personal']['hosts'])")
     @test "$host has a Nix file" "$(exists home/hosts/$host.nix)" = yes
     @test "$host selects one signing subkey" "$(string match --regex --groups-only 'gitSigningKey = "[0-9A-F]{16}(!)";' <home/hosts/$host.nix)" = !
