@@ -56,7 +56,7 @@ Every other Firefox setting stays free. There are no parental controls.
 Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both, then applies the configuration
 twice in Fedora, Ubuntu and Mint containers: the second time must change nothing.
 
-To add a test, create `tests/<subject>.fish` that starts by sourcing `tests/lib/helpers.fish` and ends with
+To add a test, create `tests/<subject>.test.fish` that starts by sourcing `tests/lib/helpers.fish` and ends with
 `finish`, or an Ansible playbook `tests/<subject>.yml`. Both are found automatically.
 
 ## The older play
