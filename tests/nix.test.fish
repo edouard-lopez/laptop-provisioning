@@ -24,6 +24,11 @@ for host in (query $hosts "'\n'.join(d['personal']['hosts'])")
     @test "$host selects one signing subkey" "$(string match --regex --groups-only 'gitSigningKey = "[0-9A-F]{16}(!)";' <home/hosts/$host.nix)" = !
 end
 
+# LessPass: the lp fish function needs --only-fingerprint, which Nixpkgs' 9.1.9 lacks.
+set lesspass home/packages/lesspass.nix
+@test "x1 and t490 install LessPass" "$(string match --quiet '*callPackage ./packages/lesspass.nix*' <home/common.nix; and echo yes; or echo no)" = yes
+@test "LessPass is recent enough for lp" "$(string match --regex --groups-only 'version = "(\d+)\.' <$lesspass; or echo missing)" = 10
+
 # make targets
 for target in home-check home fish-plugins update rollback clean
     @test "help lists $target" "$(run_make help | matches "  $target ")" = yes

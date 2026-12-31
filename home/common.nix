@@ -42,6 +42,7 @@ in
         jq
         just
         keychain
+        (callPackage ./packages/lesspass.nix { })
         nerd-fonts.noto
         ranger
         ripgrep
