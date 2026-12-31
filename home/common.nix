@@ -12,6 +12,8 @@ let
   linkSame = paths: lib.genAttrs paths link;
 in
 {
+  imports = [ ./terminal-tools.nix ];
+
   options.laptop.gitSigningKey = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;

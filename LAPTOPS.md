@@ -70,12 +70,16 @@ Only the Nix part can be rolled back.
   then run `make home`. To only try it: `nix shell nixpkgs#cowsay`.
 - **LessPass** has its own file, `home/packages/lesspass.nix`, because the `lp` function needs a newer version than
   Nixpkgs has. `make update` does not upgrade it: change `version` and `hash` there.
+- **asdf, atuin and icons-in-terminal** are in `home/terminal-tools.nix`. The runtimes that asdf installs stay in
+  `~/.asdf`, and the shell history in `~/.local/share/atuin`: Nix never touches them. On a new laptop, run
+  `atuin import auto` once to copy the existing history.
+- **icons-in-terminal** is not preferred over the terminal font: it uses the same code points as Nerd Fonts for other
+  icons, which would break those of `eza`.
 
 On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
 links. If it happens, run `make home` again.
 
-Still installed by hand, although `config.fish` uses them: `thefuck` (no longer in Nixpkgs), `asdf`, `atuin` and
-`icons-in-terminal`.
+Still installed by hand, although `config.fish` uses it: `thefuck` (no longer in Nixpkgs).
 
 ### SELinux on Fedora (`x1`)
 
