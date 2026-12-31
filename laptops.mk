@@ -77,9 +77,17 @@ clean: only-personal ## Delete user environments older than 30 days
 	$(NIX) store gc
 
 # Quality
+# https://github.com/jorgebucaran/fishtape, version 4.1.1
+FISHTAPE_COMMIT := 1ded81c64b18ee825e244159fb7df1b0c2c23d7d
+FISHTAPE := .cache/fishtape-$(FISHTAPE_COMMIT).fish
+$(FISHTAPE):
+	@mkdir -p $(@D)
+	@curl --fail --silent --show-error --location --output $@ \
+		https://raw.githubusercontent.com/jorgebucaran/fishtape/$(FISHTAPE_COMMIT)/functions/fishtape.fish
+
 .PHONY: test
-test: ## Run the tests that need no Ansible (no sudo, no changes)
-	@failed=0; for file in tests/*.test.fish; do echo "# $$file"; fish --no-config "$$file" || failed=1; done; exit $$failed
+test: $(FISHTAPE) ## Run the tests that need no Ansible (no sudo, no changes)
+	@fish --no-config --command 'source $(FISHTAPE); fishtape tests/*.test.fish'
 
 .PHONY: lint
 lint: ## Check the syntax of the playbook
