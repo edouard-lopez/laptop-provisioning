@@ -5,6 +5,7 @@
     repo: git@github.com:edouard-lopez/dotfiles.git
     dest: '{{ home }}/dotfiles'
     depth: 1
+    recursive: false # .vim/bundle/L9 is a submodule without a URL
     version: master
   tags:
     - dotfiles
@@ -19,6 +20,16 @@
     - '{{ home }}/dotfiles/*rc'
   tags:
     - configuration
+    - shell
+
+- name: Create the fish configuration directory
+  become: false
+  file:
+    path: '{{ home }}/.config/fish/completions'
+    state: directory
+    mode: 'u=rwx,go=rx'
+  tags:
+    - fish
     - shell
 
 - name: Set Configuration for Fish

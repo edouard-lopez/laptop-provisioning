@@ -10,15 +10,6 @@
       tags:
         - cli
 
-    - name: Check if SAML2AWS exists
-      become: false
-      command: saml2aws --version
-      # '{{ home }}/.local/bin/'
-      register: result
-      failed_when: result.rc != 0 and result.rc != 127
-      tags:
-        - saml2aws
-
     - name: Get SAML2AWS latest version number
       shell: >
         curl -Ls https://api.github.com/repos/Versent/saml2aws/releases/latest \

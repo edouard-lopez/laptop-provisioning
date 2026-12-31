@@ -1,2 +1,3 @@
 ---
-nodejs_version: '18'
+# Ubuntu 26.10 has Node 24 without npm, and apt keeps the newest version, so follow it at least.
+nodejs_version: '24'

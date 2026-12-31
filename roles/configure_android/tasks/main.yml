@@ -10,19 +10,12 @@
       apt:
         update_cache: yes
         name:
-          - android-tools-adb
-          - android-tools-fastboot
-          - gvfs-backends
+          - adb
+          - fastboot
+          - gmtp
           - go-mtpfs
-          - jmtpfs
-          - gmtp
-          - libgoogle-glog0v5
-          - libmtp-common
-          - libmtp-dev
-          - libmtp-runtime
-          - libmtp9
-          - gmtp
-          - jmtpfs
-          - mtp-tools
+          - gvfs-backends
           - heimdall-flash-frontend
+          - libmtp-dev
+          - mtp-tools
         state: present

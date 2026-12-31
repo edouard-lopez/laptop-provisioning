@@ -1,12 +1,3 @@
-- name: Install Terraform
-  apt:
-    name:
-      - gnupg
-      - software-properties-common
-      - curl
-  tags:
-    - terraform
-
 - name: 'Add Terraform source to repositories list'
   import_role:
     name: apt_source

@@ -44,14 +44,15 @@ upgrade: ## Upgrade the system packages of HOST (sudo)
 	$(PLAYBOOK) --tags upgrade $(ARGS)
 
 # Quality
-# Roles of localhost.yml that `make test-roles` applies.
-ROLE_TAGS ?= fish
+# Tags of localhost.yml that a container cannot run: snaps, hardware, a graphical
+# session, and asdf, whose tasks call a command that is not on the path.
+SKIPPED_TAGS ?= snap,fingerprint,login,offline,asdf
 
 .PHONY: test-roles
 test-roles: export ANSIBLE_ENABLE_TASK_DEBUGGER = false
-test-roles: ## Really apply roles of localhost.yml here: only for throwaway containers
+test-roles: ## Really apply localhost.yml here: only for throwaway containers
 	test -e .secret.yml || echo '{}' > .secret.yml
-	uv run ansible-playbook localhost.yml --inventory inventories/dev.ini --connection local --tags '$(ROLE_TAGS)' $(ARGS)
+	uv run ansible-playbook localhost.yml --inventory inventories/dev.ini --connection local --skip-tags '$(SKIPPED_TAGS)' $(ARGS)
 	fish --no-config --command 'string match --regex --quiet "version ([4-9]|\d{2,})\." "$$(fish --version)"'
 
 # https://github.com/jorgebucaran/fishtape, version 4.1.1

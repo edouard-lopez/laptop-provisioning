@@ -40,6 +40,16 @@
     - git
     - delta
 
+- name: Create the directory of standalone binaries
+  become: false
+  file:
+    path: '{{ home }}/apps'
+    state: directory
+    mode: 'u=rwx,go=rx'
+  tags:
+    - git
+    - gitui
+
 - name: Install gitui (terminal-ui for git)
   become: false
   vars:
