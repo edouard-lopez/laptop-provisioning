@@ -22,6 +22,8 @@ as_ed8 '
     ln -s ~/dotfiles/.bashrc ~/.bashrc-link && mv --force ~/.bashrc-link ~/.bashrc
     ln -s ~/dotfiles/.tmux/.tmux ~/.tmux
     echo "mine" > ~/.vimrc
+    mkdir -p ~/.local/share/icons-in-terminal # as its own install.sh does
+    echo "old copy" > ~/.local/share/icons-in-terminal/icons.fish
 '
 
 for run in first second; do
@@ -39,7 +41,15 @@ as_ed8 '
     test "$(readlink --canonicalize ~/.tmux/toggle_mouse.sh)" = ~/projets/ed8/tmux-config/.tmux/toggle_mouse.sh
     test "$(readlink ~/.config/systemd/user/tinty-theme.timer)" = ~/dotfiles/systemd/tinty-theme.timer
     ~/apps/tinty --version
+    . ~/.atuin/bin/env
+    grep --quiet "powerline_branch" ~/.local/share/icons-in-terminal/icons.fish
+    test -f ~/.local/share/icons-in-terminal/icons.fish.before-nix
 '
+
+# Terminal tools
+"$package/home-path/bin/asdf" --version
+"$package/home-path/bin/atuin" --version
+test -f "$package/home-path/share/fonts/truetype/icons-in-terminal.ttf"
 
 # The expected password comes from LessPass itself: a wrong one would lock you out of accounts.
 lesspass=$package/home-path/bin/lesspass

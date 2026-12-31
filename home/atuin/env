@@ -1,0 +1,2 @@
+# Empty on purpose. config.fish, .bashrc and .zshrc source ~/.atuin/bin/env, which
+# atuin's own installer creates to extend PATH. Nix has already done that.
