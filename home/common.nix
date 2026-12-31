@@ -13,6 +13,7 @@ let
 in
 {
   imports = [
+    ./agents.nix
     ./papirus.nix
     ./terminal-tools.nix
   ];
