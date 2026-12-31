@@ -57,3 +57,28 @@ jobs:
           make apply > second-run.log || { cat second-run.log; exit 1; }
           cat second-run.log
           grep -E 'changed=0 .*failed=0' second-run.log
+      - name: Nix only on personal laptops
+        run: |
+          if [ "$HOST" = malin ]; then ! command -v nix; else nix --version; fi
+
+  # Build the user environments of x1 and t490, then activate one.
+  home:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Build the user environment of both laptops
+        run: |
+          for host in x1 t490; do
+            nix build --print-build-logs --out-link "$host" ".#homeConfigurations.$host.activationPackage"
+          done
+      - name: No systemd unit in the Nix store, because of SELinux on Fedora
+        run: |
+          for host in x1 t490; do
+            find "$host/home-files/" | sort
+            test ! -e "$host/home-files/.config/systemd"
+          done
+      - name: Activate over the links and copies of install.sh
+        run: bash tests/activate-home.sh t490
+      - name: Show the lock file
+        run: cat flake.lock

@@ -1,0 +1,39 @@
+---
+# Clones only what is missing: an existing checkout is never updated or reset.
+- name: Create the projects directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Look for existing dotfiles
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/dotfiles"
+  register: laptop_dotfiles_existing
+
+- name: Clone the dotfiles and the tmux configuration they link to
+  ansible.builtin.git:
+    repo: "https://github.com/edouard-lopez/{{ item }}.git"
+    dest: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/{{ item }}"
+    version: HEAD
+    recursive: false
+    update: false
+  loop: [dotfiles, tmux-config]
+  when: not laptop_dotfiles_existing.stat.exists
+
+- name: Clone the tmux plugin manager
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm.git
+    dest: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/tmux-config/.tmux/plugins/tpm"
+    version: HEAD
+    update: false
+  when: not laptop_dotfiles_existing.stat.exists
+
+# Last, because an existing ~/dotfiles means that everything above is done.
+- name: Link ~/dotfiles
+  ansible.builtin.file:
+    src: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/dotfiles"
+    dest: "{{ ansible_facts['user_dir'] }}/dotfiles"
+    state: link
+    force: "{{ ansible_check_mode }}" # the clone does not exist yet in a dry run
+  when: not laptop_dotfiles_existing.stat.exists
