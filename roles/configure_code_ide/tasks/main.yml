@@ -2,10 +2,11 @@
 - name: Install Intellij Ultimate
   community.general.snap:
     name: intellij-idea-ultimate
-    channel: classic
+    classic: true
     state: present
   tags:
     - java
+    - snap
     - ide
 
 - name: Vim tasks

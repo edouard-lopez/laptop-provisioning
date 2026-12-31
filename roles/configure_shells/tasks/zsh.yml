@@ -19,8 +19,10 @@
         version: main
 
     - name: Install Pure for zsh
+      become: false
       blockinfile:
         path: '{{ home }}/.zshrc'
+        create: true
         backup: true
         marker: '# {mark} Added by ansbible `zsh` task'
         content: |

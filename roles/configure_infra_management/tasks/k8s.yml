@@ -6,6 +6,7 @@
   tags:
     - k8s
     - k9s
+    - snap
 
 - name: Install Helm (package manager for Kubernetes)
   get_url:
@@ -24,6 +25,7 @@
     - helm
 
 - name: Install Krew
+  become: false
   shell: |
     set -e -o pipefail
     begin
@@ -53,17 +55,23 @@
     - kubectl
 
 - name: Install `kubectx` (context) and `kudens` (namespace)
-  shell: |
-    source {{ home }}/.config/fish/config.fish
-    kubectl krew install ctx
-    kubectl krew install ns
-    kubectl krew install oidc-login
-  args:
-    executable: /usr/bin/fish
+  become: false
+  command: '{{ home }}/.krew/bin/kubectl-krew install ctx ns oidc-login'
   when: true
   tags:
     - k8s
     - kubectl
+
+- name: Create the kubectl configuration directory
+  become: false
+  file:
+    path: '{{ home }}/.kube'
+    state: directory
+    mode: 'u=rwx,go='
+  tags:
+    - k8s
+    - kubectl
+    - config
 
 - name: Copy file with owner and permissions
   ansible.builtin.copy:

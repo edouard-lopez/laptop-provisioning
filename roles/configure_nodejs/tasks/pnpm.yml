@@ -5,6 +5,8 @@
     - pnpm
 
   become: false
+  environment:
+    SHELL: /usr/bin/fish # the installer adds pnpm to the path of this shell
   block:
     - name: Download 'pnpm'
       become: true
@@ -20,19 +22,7 @@
         sh /tmp/pnpm_install --force
       when: true
 
-    - name: Declate 'PNPM_HOME'
-      lineinfile:
-        path: '{{ home }}/.config/fish/config.fish'
-        search_string: PNPM_HOME $HOME
-        line: set --global --export PNPM_HOME $HOME/.local/share/pnpm
-
-    - name: Add 'pnpm' to $PATH
-      lineinfile:
-        path: '{{ home }}/.config/fish/config.fish'
-        search_string: $PNPM_HOME
-        line: set --append --export --global PATH $PNPM_HOME
-
     - name: Add `pnpm` completions to Fish
       become: false
-      shell: command pnpm install-completion fish
+      shell: $HOME/.local/share/pnpm/bin/pnpm completion fish > $HOME/.config/fish/completions/pnpm.fish
       when: true

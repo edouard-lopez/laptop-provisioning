@@ -35,5 +35,5 @@
 
     - name: Add `volta` completions to Fish
       become: false
-      shell: volta completions fish > $HOME/.config/fish/completions/volta.fish
+      shell: $HOME/.volta/bin/volta completions --force fish > $HOME/.config/fish/completions/volta.fish
       when: true

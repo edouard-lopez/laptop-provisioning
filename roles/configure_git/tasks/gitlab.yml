@@ -17,12 +17,10 @@
     #   command: >
     #     snap connect glab:ssh-keys
 
-    - name: Install from release page # https://gitlab.com/gitlab-org/cli/-/releases
-      vars:
-        glab_version: 1.25.3
+    - name: Install Gitlab CLI
       apt:
-        deb: https://gitlab.com/gitlab-org/cli/-/releases/v{{ glab_version }}/downloads/glab_{{ glab_version }}_Linux_x86_64.deb
-    
+        name: glab
+
     - name: Add `glab` completions to Fish
       become: false
       shell: >

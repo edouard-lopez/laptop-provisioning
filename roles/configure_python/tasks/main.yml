@@ -13,53 +13,47 @@
         - python
         - essential
 
-    - name: Ubuntu Requirements For Installing Pip
+    - name: Install pip and pipx
       apt:
         name:
+          - pipx
           - python3-pip
       tags:
         - python
         - dev
 
-    - name: Install development modules
+    # pip refuses to install outside of a virtual environment, so each tool gets its own.
+    # The pipx module needs a newer pipx than the one of Mint 22.
+    - name: Install development tools
       become: false
-      pip:
-        name:
-          - pipenv
-          - pipx
-          - uv
-        extra_args: --user
+      command:
+        cmd: 'pipx install {{ item }}'
+        creates: '{{ home }}/.local/bin/{{ item }}'
+      loop:
+        - pdm
+        - pipenv
+        - poetry
+        - uv
       tags:
         - pipx
         - python
         - dev
         - uv
+        - pdm
 
     - name: Post-install to ensure $PATH is correctly configured
       become: false
-      command: |
-        python3 -m pipx ensurepath
+      command: pipx ensurepath
       when: true
       tags:
         - pipx
         - python
         - dev
 
-    - name: Download Poetry
-      become: true
-      get_url:
-        url: https://install.python-poetry.org
-        dest: /tmp/poetry-installer
-        mode: 'u+x'
-        owner: '{{ user }}'
-        group: '{{ user }}'
-
-    - name: Install Poetry
-      script: /tmp/poetry-installer
+    - name: Add `PDM` completions to Fish
+      become: false
+      shell: $HOME/.local/bin/pdm completion fish > $HOME/.config/fish/completions/pdm.fish
       when: true
-
-    - name: "PDM: modern Python package and dependency manager"
-      include_tasks: pdm.yml
       tags:
         - pdm
 
@@ -75,7 +69,7 @@
           - libreadline-dev
           - libsqlite3-dev
           - curl
-          - libncursesw5-dev
+          - libncurses-dev
           - xz-utils
           - tk-dev
           - libxml2-dev

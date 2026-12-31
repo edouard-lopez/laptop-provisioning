@@ -11,16 +11,9 @@
           - buildah
           - skopeo
           - podman
+          - podman-compose
         state: latest
 
-    - name: Install (Podman) Docker compose
-      become: false
-      pip:
-        name:
-          - podman-compose
-        extra_args: --user
-      tags:
-        - compose
         
     # - name: Symlink `docker` to `podman`
     #   file:

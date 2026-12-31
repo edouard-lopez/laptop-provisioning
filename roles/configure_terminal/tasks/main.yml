@@ -62,11 +62,9 @@
         - find
 
     - name: Install just (command runner) https://github.com/casey/just
-      snap:
+      apt:
         name: just
         state: present
-        channel: edge
-        classic: true
       tags:
         - just
 

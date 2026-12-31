@@ -10,7 +10,7 @@
         name: validity-sensors-tools
 
     - name: Give it access to the usb devices
-      command: |
+      shell: |
         snap connect validity-sensors-tools:raw-usb \
         && snap connect validity-sensors-tools:hardware-observe
 
@@ -33,7 +33,7 @@
           - fprintd
  
     - name: Force hardware update
-      command: fwupdmgr refresh --force && fwupdmgr get-updates
+      shell: fwupdmgr refresh --force && fwupdmgr get-updates
 
     - name: update PAM configuration
       command: pam-auth-update

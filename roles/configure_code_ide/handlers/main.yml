@@ -1,11 +1,14 @@
 ---
 - name: Install Vim Plugins
+  become: false
   command: vim +'PlugInstall --sync' +qa
   listen: install-vim-plugins
 
 - name: Configure Vim to use Base16 colors
+  become: false
   blockinfile:
     path: '{{ home }}/.vimrc'
+    create: true
     backup: true
     marker: '" {mark} Added by ansbible `vim` task'
     content: |

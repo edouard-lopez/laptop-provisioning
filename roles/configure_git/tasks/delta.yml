@@ -7,11 +7,13 @@
   block:
     - name: Install Delta from repository
       apt:
-        deb: https://github.com/dandavison/delta/releases/download/0.13.0/git-delta_0.13.0_amd64.deb
+        name: git-delta
 
     - name: Add config for Preview in Terminal Tool
+      become: false
       blockinfile:
         path: '{{ home }}/.gitconfig'
+        create: true
         backup: true
         marker: '# {mark} Added by ansbible `delta` task'
         content: |

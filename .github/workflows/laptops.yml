@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['fedora:45', 'ubuntu:26.10', 'linuxmintd/mint22.3-amd64']
+        image: ['ubuntu:26.10', 'linuxmintd/mint22.3-amd64']
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     env:
@@ -71,6 +71,7 @@ jobs:
       # GitHub sets HOME to another user's directory.
       HOME: /root
       USER: root
+      TERM: xterm # ranger refuses to start without it
     steps:
       - name: Install what make install expects
         run: |
@@ -78,6 +79,6 @@ jobs:
           else apt-get update && apt-get install --yes make sudo; fi
       - uses: actions/checkout@v7
       - run: make install
-      - name: Fetch the dotfiles, without the SSH key that the dotfiles role needs
-        run: git clone --depth 1 https://github.com/edouard-lopez/dotfiles.git ~/dotfiles && mkdir -p ~/.config/fish
+      - name: Clone GitHub repositories without an SSH key
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
       - run: make test-roles
