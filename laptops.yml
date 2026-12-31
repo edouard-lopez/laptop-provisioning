@@ -28,6 +28,8 @@
   roles:
     - role: laptop_docker
       tags: docker
+    - role: laptop_obsidian
+      tags: obsidian
 
 - name: Upgrade system packages
   hosts: all
@@ -46,3 +48,11 @@
         state: latest # noqa: package-latest
         update_cache: true
       when: ansible_facts['os_family'] == 'RedHat'
+
+    - name: Upgrade Obsidian
+      community.general.flatpak:
+        name: md.obsidian.Obsidian
+        remote: flathub
+        method: system
+        state: latest
+      when: inventory_hostname in groups['personal']

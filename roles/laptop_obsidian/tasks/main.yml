@@ -1,0 +1,33 @@
+---
+# Flatpak: the same verified package on Ubuntu and Fedora. Upstream has a .deb but no .rpm,
+# and the Nix package needs the GPU drivers and the browser sandbox of NixOS.
+- name: Look for Flatpak
+  ansible.builtin.stat:
+    path: /usr/bin/flatpak
+  register: laptop_obsidian_flatpak
+
+- name: Install Flatpak
+  become: true
+  ansible.builtin.package:
+    name: flatpak
+    state: present
+
+# In a dry run, Flatpak may not be installed yet.
+- name: Add Flathub
+  become: true
+  community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: system
+    enabled: true
+    state: present
+  when: laptop_obsidian_flatpak.stat.exists or not ansible_check_mode
+
+- name: Install Obsidian
+  become: true
+  community.general.flatpak:
+    name: md.obsidian.Obsidian
+    remote: flathub
+    method: system
+    state: present
+  when: laptop_obsidian_flatpak.stat.exists or not ansible_check_mode

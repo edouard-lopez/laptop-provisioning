@@ -2,7 +2,7 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker |
+| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker, Obsidian |
 | `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH server |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
@@ -40,6 +40,9 @@ Every other Firefox setting stays free. There are no parental controls.
 ## Maintenance
 
 `make upgrade HOST=malin` upgrades the system packages of one laptop.
+
+Obsidian is a system-wide Flatpak from Flathub. `make apply` installs it, and `make upgrade` upgrades it. Keep vaults
+in your home, `/mnt` or `/media`: its sandbox cannot read other folders.
 
 ## Packages per distribution
 
