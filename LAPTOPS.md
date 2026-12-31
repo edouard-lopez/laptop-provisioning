@@ -77,6 +77,9 @@ Only the Nix part can be rolled back.
   icons, which would break those of `eza`.
 - **Papirus** is in `home/papirus.nix`, which also selects `Papirus-Dark` in Cinnamon and GNOME. For another folder
   color, set `laptop.folderColor` in `home/common.nix`, or in `home/hosts/` for one laptop.
+- **Instructions for coding agents** come from [agents](https://github.com/edouard-lopez/agents), which `make apply` clones
+  to `~/projets/ed8/agents`. `home/agents.nix` links them for Claude Code and Copilot CLI, in every project. To update
+  them, run `git pull` in the clone.
 
 On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
 links. If it happens, run `make home` again.

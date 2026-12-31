@@ -32,6 +32,8 @@
       tags: nix
     - role: laptop_dotfiles
       tags: dotfiles
+    - role: laptop_agents
+      tags: agents
 
 - name: Upgrade system packages
   hosts: all

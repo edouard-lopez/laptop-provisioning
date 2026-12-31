@@ -15,7 +15,7 @@ as_ed8() {
 
 as_ed8 '
     mkdir -p ~/projets/ed8
-    for repo in dotfiles tmux-config; do
+    for repo in dotfiles tmux-config agents; do
         git clone --quiet "https://github.com/edouard-lopez/$repo.git" ~/projets/ed8/$repo
     done
     ln -s ~/projets/ed8/dotfiles ~/dotfiles
@@ -58,6 +58,14 @@ as_ed8 '
     grep --quiet --text Papirus-Dark ~/.config/dconf/user
 '
 readlink "$package/home-files/.local/share/icons/Papirus/48x48/places/folder.svg" | grep '^folder-blue'
+
+# Instructions for coding agents, and those they refer to
+as_ed8 '
+    for file in .claude/CLAUDE.md .copilot/copilot-instructions.md; do
+        cmp ~/projets/ed8/agents/AGENTS.md ~/"$file"
+        test -f ~/"${file%%/*}/instructions/fish.instructions.md"
+    done
+'
 
 # The expected password comes from LessPass itself: a wrong one would lock you out of accounts.
 lesspass=$package/home-path/bin/lesspass

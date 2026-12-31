@@ -1,0 +1,8 @@
+---
+# Home Manager links the clone to where each agent looks for it: home/agents.nix.
+- name: Clone the instructions for coding agents
+  ansible.builtin.git:
+    repo: https://github.com/edouard-lopez/agents.git
+    dest: "{{ ansible_facts['user_dir'] }}/{{ projects_dir }}/agents"
+    version: HEAD
+    update: false # an existing clone may hold local work
