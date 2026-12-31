@@ -15,3 +15,11 @@ end
 for shell in fish bash
     @test "$shell can source ~/.atuin/bin/env" "$($shell -c '. home/atuin/env && echo yes' 2>/dev/null; or echo no)" = yes
 end
+
+# Papirus
+set papirus home/papirus.nix
+@test "x1 and t490 get Papirus" "$(file_has home/common.nix ./papirus.nix)" = yes
+@test "the folder color can be changed" "$(file_has $papirus 'options.laptop.folderColor')" = yes
+for desktop in cinnamon gnome
+    @test "$desktop uses Papirus" "$(file_has $papirus "\"org/$desktop/desktop/interface\"")" = yes
+end

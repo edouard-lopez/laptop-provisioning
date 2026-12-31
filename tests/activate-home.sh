@@ -28,7 +28,8 @@ as_ed8 '
 
 for run in first second; do
     echo "# $run activation"
-    as_ed8 "$package/activate"
+    # A desktop session has a D-Bus session bus, which dconf needs.
+    as_ed8 "/usr/bin/dbus-run-session -- $package/activate"
 done
 
 as_ed8 '
@@ -50,6 +51,13 @@ as_ed8 '
 "$package/home-path/bin/asdf" --version
 "$package/home-path/bin/atuin" --version
 test -f "$package/home-path/share/fonts/truetype/icons-in-terminal.ttf"
+
+# Papirus
+as_ed8 '
+    test -f ~/.local/share/icons/Papirus-Dark/index.theme
+    grep --quiet --text Papirus-Dark ~/.config/dconf/user
+'
+readlink "$package/home-files/.local/share/icons/Papirus/48x48/places/folder.svg" | grep '^folder-blue'
 
 # The expected password comes from LessPass itself: a wrong one would lock you out of accounts.
 lesspass=$package/home-path/bin/lesspass
