@@ -14,8 +14,17 @@
         apt_source_suite: stable
         apt_source_key: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
 
+    - name: 'Brave browser: Add source to repositories list (Fedora)'
+      ansible.builtin.yum_repository:
+        name: brave-browser
+        description: Brave Browser
+        baseurl: https://brave-browser-rpm-release.s3.brave.com/$basearch
+        gpgkey: https://brave-browser-rpm-release.s3.brave.com/brave-core.asc
+        gpgcheck: true
+      when: ansible_facts['os_family'] == 'RedHat'
+
     - name: Install Brave browser
-      apt:
+      ansible.builtin.package:
         name: 
           - brave-browser
         state: present

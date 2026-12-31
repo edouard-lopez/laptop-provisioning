@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['ubuntu:26.10', 'linuxmintd/mint22.3-amd64']
+        image: ['fedora:45', 'ubuntu:26.10', 'linuxmintd/mint22.3-amd64']
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     env:

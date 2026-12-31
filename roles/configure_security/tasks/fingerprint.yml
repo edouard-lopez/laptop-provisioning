@@ -27,13 +27,16 @@
     #   command: validity-sensors-tools --help
 
     - name: Install fingerprint tools
-      apt:
-        name:
-          - libpam-fprintd
-          - fprintd
- 
+      ansible.builtin.package:
+        name: "{{ fingerprint_packages[ansible_facts['os_family']] }}"
+
     - name: Force hardware update
       shell: fwupdmgr refresh --force && fwupdmgr get-updates
 
     - name: update PAM configuration
       command: pam-auth-update
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: update PAM configuration (Fedora)
+      command: authselect enable-feature with-fingerprint
+      when: ansible_facts['os_family'] == 'RedHat'

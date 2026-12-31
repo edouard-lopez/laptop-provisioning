@@ -1,2 +1,18 @@
 ---
 goss_version: v0.3.18 # see https://github.com/aelsabbahy/goss/releases
+
+# Docker's own packages would conflict with those that laptop_docker installs on Fedora.
+docker_packages:
+  Debian:
+    - docker-ce
+    - docker-ce-cli
+    - containerd.io
+  RedHat:
+    - moby-engine
+    - docker-cli
+
+docker_compose_packages:
+  Debian:
+    - docker-compose-plugin
+  RedHat:
+    - docker-compose

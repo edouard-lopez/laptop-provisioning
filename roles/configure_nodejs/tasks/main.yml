@@ -11,8 +11,8 @@
     - nodejs
 
 - name: Install the nodejs
-  apt:
-    name: nodejs
+  ansible.builtin.package:
+    name: "{{ nodejs_packages[ansible_facts['os_family']] }}"
     state: present
   tags:
     - nodejs

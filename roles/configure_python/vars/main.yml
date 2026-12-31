@@ -1,0 +1,36 @@
+---
+# Compile Python with asdf, see https://github.com/pyenv/pyenv/wiki#suggested-build-environment
+python_build_packages:
+  Debian:
+    - build-essential
+    - curl
+    - libbz2-dev
+    - libffi-dev
+    - liblzma-dev
+    - libncurses-dev
+    - libreadline-dev
+    - libsqlite3-dev
+    - libssl-dev
+    - libxml2-dev
+    - libxmlsec1-dev
+    - tk-dev
+    - xz-utils
+    - zlib1g-dev
+  RedHat:
+    - bzip2-devel
+    - curl
+    - gcc
+    - gcc-c++
+    - libffi-devel
+    - libxml2-devel
+    - make
+    - ncurses-devel
+    - openssl-devel
+    - patch
+    - readline-devel
+    - sqlite-devel
+    - tk-devel
+    - xmlsec1-devel
+    - xz
+    - xz-devel
+    - zlib-ng-compat-devel

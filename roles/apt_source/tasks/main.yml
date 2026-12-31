@@ -1,23 +1,27 @@
 ---
-- name: 'Remove the former source of {{ apt_source_name }}'
-  ansible.builtin.file:
-    path: '/etc/apt/sources.list.d/{{ item }}'
-    state: absent
-  # The second name is the one that vendors use in their manual instructions.
-  loop: "{{ apt_source_replaced_files + [apt_source_name ~ '.list'] }}"
+# Skipped on Fedora, so that callers do not have to check the distribution.
+- name: 'Declare {{ apt_source_name }}'
+  when: ansible_facts['os_family'] == 'Debian'
+  block:
+    - name: 'Remove the former source of {{ apt_source_name }}'
+      ansible.builtin.file:
+        path: '/etc/apt/sources.list.d/{{ item }}'
+        state: absent
+      # The second name is the one that vendors use in their manual instructions.
+      loop: "{{ apt_source_replaced_files + [apt_source_name ~ '.list'] }}"
 
-- name: 'Add the source of {{ apt_source_name }}'
-  ansible.builtin.deb822_repository:
-    name: '{{ apt_source_name }}'
-    uris: '{{ apt_source_uri }}'
-    suites: '{{ apt_source_suite }}'
-    components: '{{ apt_source_component }}'
-    architectures: amd64
-    signed_by: '{{ apt_source_key }}'
-    install_python_debian: true
-  register: apt_source_result
+    - name: 'Add the source of {{ apt_source_name }}'
+      ansible.builtin.deb822_repository:
+        name: '{{ apt_source_name }}'
+        uris: '{{ apt_source_uri }}'
+        suites: '{{ apt_source_suite }}'
+        components: '{{ apt_source_component }}'
+        architectures: amd64
+        signed_by: '{{ apt_source_key }}'
+        install_python_debian: true
+      register: apt_source_result
 
-- name: 'Refresh the package list for {{ apt_source_name }}'
-  ansible.builtin.apt:
-    update_cache: true
-  when: apt_source_result is changed
+    - name: 'Refresh the package list for {{ apt_source_name }}'
+      ansible.builtin.apt:
+        update_cache: true
+      when: apt_source_result is changed

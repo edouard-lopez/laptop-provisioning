@@ -1,6 +1,6 @@
 ---
 - name: Install Password-store (e.g. for docker credentials)
-  apt:
+  ansible.builtin.package:
     name:
       - pass
   listen: install-pass

@@ -7,15 +7,7 @@
   # see https://askubuntu.com/a/684128
     - name: Install Android tooling
       become: true
-      apt:
+      ansible.builtin.package:
         update_cache: yes
-        name:
-          - adb
-          - fastboot
-          - gmtp
-          - go-mtpfs
-          - gvfs-backends
-          - heimdall-flash-frontend
-          - libmtp-dev
-          - mtp-tools
+        name: "{{ android_packages[ansible_facts['os_family']] }}"
         state: present

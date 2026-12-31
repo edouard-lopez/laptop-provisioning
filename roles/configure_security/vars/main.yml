@@ -1,0 +1,8 @@
+---
+fingerprint_packages:
+  Debian:
+    - libpam-fprintd
+    - fprintd
+  RedHat:
+    - fprintd-pam
+    - fprintd

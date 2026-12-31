@@ -10,12 +10,22 @@
       apt:
         upgrade: yes
         update_cache: yes
+      when: ansible_facts['os_family'] == 'Debian'
       tags:
         - apt
       notify:
         - apt-autoclean
         - apt-autoremove
       # changed_when: true # force handler triggering, see https://stackoverflow.com/a/43788016
+
+    - name: Update all DNF packages to their latest version
+      ansible.builtin.dnf:
+        name: '*'
+        state: latest # noqa: package-latest
+        update_cache: true
+      when: ansible_facts['os_family'] == 'RedHat'
+      tags:
+        - dnf
 
     - name: Update all SNAP packages to their latest version
       command: snap refresh

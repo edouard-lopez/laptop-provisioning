@@ -6,7 +6,7 @@
   block:
     - name: Install Ranger Terminal File Manager
       become: true
-      apt:
+      ansible.builtin.package:
         name:
           - ranger
       # when package is outdated compared to pypi

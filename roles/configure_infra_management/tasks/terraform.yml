@@ -10,8 +10,19 @@
   tags:
     - terraform
 
+- name: 'Add Terraform source to repositories list (Fedora)'
+  ansible.builtin.yum_repository:
+    name: hashicorp
+    description: HashiCorp Stable
+    baseurl: https://rpm.releases.hashicorp.com/fedora/$releasever/$basearch/stable
+    gpgkey: https://rpm.releases.hashicorp.com/gpg
+    gpgcheck: true
+  when: ansible_facts['os_family'] == 'RedHat'
+  tags:
+    - terraform
+
 - name: Install the Terraform
-  apt:
+  ansible.builtin.package:
     name: terraform
     state: present
   tags:

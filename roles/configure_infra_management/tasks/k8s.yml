@@ -8,6 +8,13 @@
     - k9s
     - snap
 
+- name: Install what the Helm installer needs
+  ansible.builtin.package:
+    name: openssl
+  tags:
+    - k8s
+    - helm
+
 - name: Install Helm (package manager for Kubernetes)
   get_url:
     url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3

@@ -11,12 +11,11 @@
         apt_source_name: ulauncher
         apt_source_ppa: agornostal/ulauncher
         apt_source_key: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x59EBDE772980C381CA13FA59FAF1020699503176
-      when: ansible_facts['distribution'] in ['Ubuntu', 'Linux Mint']
       tags:
         - launcher
 
     - name: Install Ulauncher
-      apt:
+      ansible.builtin.package:
         name: 
           - ulauncher
         state: present
