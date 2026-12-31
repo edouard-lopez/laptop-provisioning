@@ -2,8 +2,8 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker |
-| `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH server |
+| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker, SSH with keys only |
+| `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH with keys only |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
 Run `make help` for all targets. `HOST` defaults to the laptop you are on.
@@ -36,6 +36,19 @@ make apply HOST=malin
 uBlock Origin is `normal_installed`: it comes preinstalled and
 [can be disabled, but not removed](https://firefox-admin-docs.mozilla.org/reference/policies/extensionsettings/).
 Every other Firefox setting stays free. There are no parental controls.
+
+## SSH access
+
+`make apply` authorizes every key in `roles/deploy_ssh_keys/public_keys/`, then turns off password login.
+Run `ssh-add` first: the key must open each account, or the run stops and password login stays on.
+If keys stop working after the change, it is undone. `make apply HOST=mu ARGS='--tags ssh'` runs only this part.
+
+`malin` and `mu` also get an `ansible` account (`ssh_admin_user`), with no password and with `sudo`.
+The first run uses an existing account that has `sudo`. After it, set `ansible_user: ansible` in `host_vars`,
+and the family account no longer needs `sudo`.
+
+To let another laptop in, add its public key to that directory and apply again. Removing a file from it does not
+remove the key from the laptops: delete it from `~/.ssh/authorized_keys` too.
 
 ## Maintenance
 

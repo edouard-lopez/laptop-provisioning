@@ -29,6 +29,13 @@
     - role: laptop_docker
       tags: docker
 
+# Last, because it stops on a laptop where the key does not work.
+- name: Accept only SSH keys
+  hosts: all
+  roles:
+    - role: laptop_ssh
+      tags: ssh
+
 - name: Upgrade system packages
   hosts: all
   become: true

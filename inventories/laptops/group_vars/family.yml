@@ -1,4 +1,8 @@
 ---
+# Dedicated account for Ansible: SSH key only, sudo without a password.
+# Remove this line to use the existing account instead.
+ssh_admin_user: ansible
+
 laptop_packages:
   all:
     - firefox

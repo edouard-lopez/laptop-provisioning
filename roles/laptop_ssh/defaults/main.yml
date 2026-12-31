@@ -1,0 +1,8 @@
+---
+# Every public key in this directory can log in.
+ssh_access_public_keys: "{{ playbook_dir }}/roles/deploy_ssh_keys/public_keys"
+
+# Define ssh_admin_user (see group_vars) to create a dedicated account for Ansible.
+ssh_access_accounts: "{{ [ansible_user, ssh_admin_user | default(ansible_user)] | unique }}"
+
+ssh_access_service: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
