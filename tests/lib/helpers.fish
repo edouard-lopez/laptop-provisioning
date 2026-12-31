@@ -1,4 +1,4 @@
-# Shared by the tests/*.fish files:
+# Shared by the tests/*.test.fish files:
 #   source (status dirname)/lib/helpers.fish
 #   check "name" actual expected
 #   finish
