@@ -44,6 +44,16 @@ upgrade: ## Upgrade the system packages of HOST (sudo)
 	$(PLAYBOOK) --tags upgrade $(ARGS)
 
 # Quality
+# Roles of localhost.yml that `make test-roles` applies.
+ROLE_TAGS ?= fish
+
+.PHONY: test-roles
+test-roles: export ANSIBLE_ENABLE_TASK_DEBUGGER = false
+test-roles: ## Really apply roles of localhost.yml here: only for throwaway containers
+	test -e .secret.yml || echo '{}' > .secret.yml
+	uv run ansible-playbook localhost.yml --inventory inventories/dev.ini --connection local --tags '$(ROLE_TAGS)' $(ARGS)
+	fish --no-config --command 'string match --regex --quiet "version ([4-9]|\d{2,})\." "$$(fish --version)"'
+
 # https://github.com/jorgebucaran/fishtape, version 4.1.1
 FISHTAPE_COMMIT := 1ded81c64b18ee825e244159fb7df1b0c2c23d7d
 FISHTAPE := .cache/fishtape-$(FISHTAPE_COMMIT).fish
