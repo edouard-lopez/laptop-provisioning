@@ -1,4 +1,3 @@
-#!/usr/bin/env fish
 # Nix and dotfiles parts of x1 and t490, tested without Nix.
 source (status dirname)/lib/helpers.fish
 
@@ -13,27 +12,27 @@ function groups_of --description "Print the groups that get a role" --argument-n
     query laptops.yml "' '.join(p['hosts'] for p in d for r in p.get('roles', []) if r['role'] == '$role')"
 end
 for role in laptop_nix laptop_dotfiles
-    check "only personal laptops get $role" (groups_of $role) personal
+    @test "only personal laptops get $role" "$(groups_of $role)" = personal
 end
-check "Nix has tasks for Ubuntu and Fedora" (query roles/laptop_nix/tasks/main.yml "sorted(k.split('.')[-1] for t in d for k in t if k in ('ansible.builtin.apt', 'ansible.builtin.dnf'))") "['apt', 'dnf']"
-check "the Nix daemon can be skipped in containers" (query roles/laptop_nix/tasks/main.yml "[t.get('tags') for t in d if 'ansible.builtin.systemd_service' in t]") "['service']"
-check "existing clones are never updated" (query roles/laptop_dotfiles/tasks/main.yml "{t['ansible.builtin.git']['update'] for t in d if 'ansible.builtin.git' in t}") "{False}"
+@test "Nix has tasks for Ubuntu and Fedora" "$(query roles/laptop_nix/tasks/main.yml "sorted(k.split('.')[-1] for t in d for k in t if k in ('ansible.builtin.apt', 'ansible.builtin.dnf'))")" = "['apt', 'dnf']"
+@test "the Nix daemon can be skipped in containers" "$(query roles/laptop_nix/tasks/main.yml "[t.get('tags') for t in d if 'ansible.builtin.systemd_service' in t]")" = "['service']"
+@test "existing clones are never updated" "$(query roles/laptop_dotfiles/tasks/main.yml "{t['ansible.builtin.git']['update'] for t in d if 'ansible.builtin.git' in t}")" = "{False}"
 
 # Home Manager
 for host in (query $hosts "'\n'.join(d['personal']['hosts'])")
-    check "$host has a Nix file" (exists home/hosts/$host.nix) yes
-    check "$host selects one signing subkey" (string match --regex --groups-only 'gitSigningKey = "[0-9A-F]{16}(!)";' <home/hosts/$host.nix) !
+    @test "$host has a Nix file" "$(exists home/hosts/$host.nix)" = yes
+    @test "$host selects one signing subkey" "$(string match --regex --groups-only 'gitSigningKey = "[0-9A-F]{16}(!)";' <home/hosts/$host.nix)" = !
 end
 
 # make targets
 for target in home-check home fish-plugins update rollback clean
-    check "help lists $target" (run_make help | matches "  $target ") yes
+    @test "help lists $target" "$(run_make help | matches "  $target ")" = yes
 end
-check "home builds this laptop" (run_make --dry-run home | matches "--flake .#t490") yes
-check "home keeps the files it replaces" (run_make --dry-run home | matches "-b before-nix") yes
-check "home-check does not activate" (run_make --dry-run home-check | matches " switch ") no
-check "home refuses another laptop" (run_make home HOST=x1 | matches "Run this target on x1 itself") yes
-check "home refuses a family laptop" (run_make home THIS_HOST=malin HOST=malin | matches "malin has no Nix configuration") yes
+@test "home builds this laptop" "$(run_make --dry-run home | matches "--flake .#t490")" = yes
+@test "home keeps the files it replaces" "$(run_make --dry-run home | matches "-b before-nix")" = yes
+@test "home-check does not activate" "$(run_make --dry-run home-check | matches " switch ")" = no
+@test "home refuses another laptop" "$(run_make home HOST=x1 | matches "Run this target on x1 itself")" = yes
+@test "home refuses a family laptop" "$(run_make home THIS_HOST=malin HOST=malin | matches "malin has no Nix configuration")" = yes
 
 # The next tests use a throwaway home directory.
 set sandbox (mktemp --directory)
@@ -45,8 +44,7 @@ touch $dotfiles/systemd/{tinty-theme,smart-lock}.{service,timer}
 echo 'function greet; echo dotfiles; end' >$dotfiles/includes/fish/functions/greet.fish
 echo 'function greet; echo old copy; end' >$sandbox/.config/fish/functions/greet.fish
 cp home/fish/dotfiles.fish $sandbox/.config/fish/conf.d/ 2>/dev/null
-check "fish functions come from ~/dotfiles, before older copies" \
-    (env HOME=$sandbox XDG_CONFIG_HOME=$sandbox/.config XDG_DATA_HOME=$sandbox/.local/share fish -c greet) dotfiles
+@test "fish functions come from ~/dotfiles, before older copies" "$(env HOME=$sandbox XDG_CONFIG_HOME=$sandbox/.config XDG_DATA_HOME=$sandbox/.local/share fish -c greet)" = dotfiles
 
 # systemd timers
 set units $sandbox/.config/systemd/user
@@ -54,11 +52,8 @@ printf '#!/bin/sh\necho "$*" >>"%s/systemctl.log"\n' $sandbox >$sandbox/systemct
 chmod +x $sandbox/systemctl
 env HOME=$sandbox SYSTEMCTL=$sandbox/systemctl bash home/link-timers.sh $dotfiles
 for unit in tinty-theme.{service,timer} smart-lock.{service,timer}
-    check "$unit links to ~/dotfiles, not to the Nix store" (readlink $units/$unit; or echo missing) $dotfiles/systemd/$unit
+    @test "$unit links to ~/dotfiles, not to the Nix store" "$(readlink $units/$unit; or echo missing)" = $dotfiles/systemd/$unit
 end
-check "only the tinty timer is enabled" (string match --entire enable <$sandbox/systemctl.log; or echo none) "--user enable --now tinty-theme.timer"
+@test "only the tinty timer is enabled" "$(string match --entire enable <$sandbox/systemctl.log; or echo none)" = "--user enable --now tinty-theme.timer"
 env HOME=$sandbox SYSTEMCTL=false bash home/link-timers.sh $dotfiles 2>/dev/null
-check "a missing systemd session does not stop make home" $status 0
-
-rm -r $sandbox
-finish
+@test "a missing systemd session does not stop make home" $status -eq 0

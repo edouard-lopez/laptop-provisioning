@@ -97,8 +97,11 @@ Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both,
 twice in Fedora, Ubuntu and Mint containers: the second time must change nothing. It also builds the Nix part of
 `x1` and `t490`, and activates it for a test user.
 
-To add a test, create `tests/<subject>.test.fish` that starts by sourcing `tests/lib/helpers.fish` and ends with
-`finish`, or an Ansible playbook `tests/<subject>.yml`. Both are found automatically.
+The fish tests use [fishtape](https://github.com/jorgebucaran/fishtape). The first `make test` downloads it to `.cache/`,
+so it does not have to be installed.
+
+To add a test, create `tests/<subject>.test.fish` that starts by sourcing `tests/lib/helpers.fish`, or an Ansible
+playbook `tests/<subject>.yml`. Both are found automatically.
 
 ## The older play
 
