@@ -84,7 +84,8 @@ jobs:
           grep -E 'changed=0 .*failed=0' second-run.log
       - name: Only keys open the laptop
         run: |
-          pkill -o -x sshd && sleep 1 && /usr/sbin/sshd
+          kill -HUP "$(cat /run/sshd.pid)" # what a systemd reload does
+          sleep 1
           ssh -o BatchMode=yes tester@127.0.0.1 true
           if [ "$HOST" = malin ]; then ssh -o BatchMode=yes ansible@127.0.0.1 sudo --non-interactive true; fi
           methods=$(ssh -o PreferredAuthentications=none tester@127.0.0.1 2>&1 || true)
