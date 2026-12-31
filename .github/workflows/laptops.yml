@@ -78,6 +78,8 @@ jobs:
             find "$host/home-files/" | sort
             test ! -e "$host/home-files/.config/systemd"
           done
+      - name: Install what a desktop has to store its settings
+        run: sudo apt-get update && sudo apt-get install --yes dbus-daemon dconf-service
       - name: Activate over the links and copies of install.sh
         run: bash tests/activate-home.sh t490
       - name: Show the lock file

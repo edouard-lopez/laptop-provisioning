@@ -28,7 +28,8 @@ as_ed8 '
 
 for run in first second; do
     echo "# $run activation"
-    as_ed8 "$package/activate"
+    # A desktop session has a D-Bus session bus, which dconf needs.
+    as_ed8 "/usr/bin/dbus-run-session -- $package/activate"
 done
 
 as_ed8 '
