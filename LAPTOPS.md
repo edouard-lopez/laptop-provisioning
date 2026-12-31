@@ -2,7 +2,7 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | Ubuntu 26.10 or Fedora 44 | System packages, fish as login shell, Docker |
+| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker |
 | `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH server |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
@@ -45,6 +45,22 @@ Every other Firefox setting stays free. There are no parental controls.
 
 `laptop_packages` in `inventories/laptops/group_vars/` has the names shared by all distributions under
 `all`, and the others under `Debian` (Ubuntu and Mint) or `RedHat` (Fedora).
+
+## Tests
+
+| Command | Checks | Needs |
+|---|---|---|
+| `make test` | Inventory, packages, roles per laptop, `make` targets | fish and PyYAML |
+| `make test-ansible` | Lint, playbook syntax, apt repositories | `make install` |
+
+Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both, then applies the configuration
+twice in Fedora, Ubuntu and Mint containers: the second time must change nothing.
+
+The fish tests use [fishtape](https://github.com/jorgebucaran/fishtape). The first `make test` downloads it to `.cache/`,
+so it does not have to be installed.
+
+To add a test, create `tests/<subject>.test.fish` that starts by sourcing `tests/lib/helpers.fish`, or an Ansible
+playbook `tests/<subject>.yml`. Both are found automatically.
 
 ## The older play
 

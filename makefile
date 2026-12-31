@@ -57,10 +57,15 @@ lint-playbooks:
 	uv run ansible-lint
 
 .PHONY: test-ansible
-test-ansible: lint-playbooks
+test-ansible: export ANSIBLE_ENABLE_TASK_DEBUGGER = false
+test-ansible: lint-playbooks lint
 	! grep --recursive --line-number --extended-regexp '\b(apt_key|apt_repository):' roles
 	uv run ansible-playbook --inventory inventories/dev.ini --syntax-check localhost.yml
-	uv run ansible-playbook --inventory inventories/dev.ini tests/apt_source.yml
+	uv run ansible-playbook --inventory inventories/dev.ini tests/*.yml
+	# A laptop without a user name is refused before any connection.
+	uv run ansible-playbook laptops.yml --inventory inventories/laptops/hosts.yml \
+		--limit malin --extra-vars ansible_user=CHANGE_ME 2>&1 \
+	| grep 'Set ansible_user in'
 		
 .PHONY: test-locally
 test-locally:

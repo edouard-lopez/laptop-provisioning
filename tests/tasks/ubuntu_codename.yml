@@ -1,0 +1,12 @@
+---
+- name: Pretend to run on this distribution
+  ansible.builtin.set_fact:
+    distribution: "{{ case.distribution }}"
+    distribution_major_version: "{{ case.version }}"
+    distribution_release: "{{ case.release }}"
+    cacheable: true
+
+- name: Compare the codename
+  ansible.builtin.assert:
+    that: ubuntu_codename == case.expected
+    fail_msg: "Expected {{ case.expected }}, got {{ ubuntu_codename }}"

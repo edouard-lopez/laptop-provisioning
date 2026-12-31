@@ -1,0 +1,59 @@
+name: laptops
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  ANSIBLE_ENABLE_TASK_DEBUGGER: 'false'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install fish
+        run: sudo apt-get update && sudo apt-get install --yes fish python3-yaml
+      - run: make test
+      - name: Install Ansible
+        run: make install-requirements install-dependencies
+      - run: make test-ansible
+
+  # Really apply each profile, in a throwaway container of the same distribution.
+  apply:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { host: x1, image: 'fedora:45' }
+          - { host: t490, image: 'ubuntu:26.10' }
+          - { host: malin, image: 'linuxmintd/mint22.3-amd64' }
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # Read by make. Containers have no systemd and run as root.
+      HOST: ${{ matrix.host }}
+      THIS_HOST: ${{ matrix.host }}
+      BECOME_FLAGS: ''
+      ARGS: -e ansible_user=root --skip-tags service
+    steps:
+      - name: Install what make install expects
+        run: |
+          if command -v dnf; then dnf install --assumeyes make sudo
+          else apt-get update && apt-get install --yes make sudo; fi
+      - uses: actions/checkout@v7
+      - run: make install
+      - name: Dry run
+        run: make check
+      - name: Apply
+        run: make apply
+      - name: Apply again, expecting no change
+        run: |
+          make apply > second-run.log || { cat second-run.log; exit 1; }
+          cat second-run.log
+          grep -E 'changed=0 .*failed=0' second-run.log
