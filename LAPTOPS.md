@@ -69,8 +69,13 @@ Only the Nix part can be rolled back.
 - **To add a tool**, find it on [search.nixos.org](https://search.nixos.org/packages), add it to `packages`,
   then run `make home`. To only try it: `nix shell nixpkgs#cowsay`.
 
-On these laptops, do not run `~/dotfiles/install.sh`, or tmux's `prefix + R` which calls it: it replaces the
-links. If it happens, run `make home` again.
+This replaces `~/dotfiles/install.sh`. Do not run it on these laptops: it replaces the links. If it happens, run
+`make home` again. tmux's `prefix + R` called it in older `tmux-config` checkouts, so run
+`git -C ~/projets/ed8/tmux-config pull` once: Ansible never updates an existing clone.
+
+`make home` does not delete what `install.sh` left in the home directory and nothing uses: `*.bak`, `README.md`,
+`LICENSE-MIT.md`, `.gitmodules`, `.git-oss.gitconfig`, `kde/` and `stylerc/`. To use the KDE shortcuts and window
+rule, import them from `~/dotfiles/kde` in System Settings.
 
 Still installed by hand, although `config.fish` uses them: `thefuck` (no longer in Nixpkgs), `asdf`, `atuin` and
 `icons-in-terminal`.
