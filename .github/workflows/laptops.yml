@@ -57,3 +57,27 @@ jobs:
           make apply > second-run.log || { cat second-run.log; exit 1; }
           cat second-run.log
           grep -E 'changed=0 .*failed=0' second-run.log
+
+  # The roles of localhost.yml, applied for real in the same throwaway containers.
+  roles:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['fedora:45', 'ubuntu:26.10', 'linuxmintd/mint22.3-amd64']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # GitHub sets HOME to another user's directory.
+      HOME: /root
+      USER: root
+    steps:
+      - name: Install what make install expects
+        run: |
+          if command -v dnf; then dnf install --assumeyes make sudo
+          else apt-get update && apt-get install --yes make sudo; fi
+      - uses: actions/checkout@v7
+      - run: make install
+      - name: Fetch the dotfiles, without the SSH key that the dotfiles role needs
+        run: git clone --depth 1 https://github.com/edouard-lopez/dotfiles.git ~/dotfiles && mkdir -p ~/.config/fish
+      - run: make test-roles

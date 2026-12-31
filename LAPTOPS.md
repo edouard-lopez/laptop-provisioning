@@ -53,7 +53,9 @@ Every other Firefox setting stays free. There are no parental controls.
 | `make test` | Inventory, packages, roles per laptop, `make` targets | fish and PyYAML |
 | `make test-ansible` | Lint, playbook syntax, apt repositories | `make install` |
 
-Neither uses `sudo` or changes a laptop. On each pull request, GitHub runs both, then applies the configuration
+`make test-roles` applies roles of `localhost.yml` for real, so run it only in a throwaway container, as GitHub does.
+
+The other two do not use `sudo` or change a laptop. On each pull request, GitHub runs both, then applies the configuration
 twice in Fedora, Ubuntu and Mint containers: the second time must change nothing.
 
 The fish tests use [fishtape](https://github.com/jorgebucaran/fishtape). The first `make test` downloads it to `.cache/`,
