@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { host: x1, image: 'fedora:44' }
+          - { host: x1, image: 'fedora:45' }
           - { host: t490, image: 'ubuntu:26.10' }
           - { host: malin, image: 'linuxmintd/mint22.3-amd64' }
     runs-on: ubuntu-latest
