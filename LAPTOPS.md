@@ -2,7 +2,7 @@
 
 | Laptop | System | Configured |
 |---|---|---|
-| `x1`, `t490` | Ubuntu 26.10 or Fedora 44 | System packages, fish as login shell, Docker |
+| `x1`, `t490` | x1 (Fedora 45), t490 (Ubuntu 26.10) | System packages, fish as login shell, Docker |
 | `malin`, `mu` | Linux Mint | Firefox with uBlock Origin, SSH server |
 
 Ansible detects the distribution, so either personal laptop can run Ubuntu or Fedora.
